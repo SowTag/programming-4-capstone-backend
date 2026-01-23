@@ -6,6 +6,7 @@ import json from '@eslint/json';
 import prettierPlugin from 'eslint-plugin-prettier';
 
 const customRules = {
+    'func-names': 'off',
     'func-style': 'off',
     'no-console': 'off',
     'no-magic-numbers': 'off',
