@@ -8,6 +8,7 @@ import prettierPlugin from 'eslint-plugin-prettier';
 const customRules = {
     'func-names': 'off',
     'func-style': 'off',
+    'new-cap': 'off',
     'no-console': 'off',
     'no-magic-numbers': 'off',
     'no-ternary': 'off',
