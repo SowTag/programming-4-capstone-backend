@@ -1,38 +1,48 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import json from '@eslint/json';
-import { defineConfig } from 'eslint/config';
-import prettierPlugin from 'eslint-plugin-prettier';
 import * as prettierConfig from 'eslint-config-prettier/prettier';
+import {defineConfig} from 'eslint/config';
+import globals from 'globals';
+import js from '@eslint/js';
+import json from '@eslint/json';
+import prettierPlugin from 'eslint-plugin-prettier';
+
+const customRules = {
+    'func-style': 'off',
+    'no-console': 'off',
+    'no-magic-numbers': 'off',
+    'no-ternary': 'off',
+    'no-var': 'error',
+    'one-var': 'off',
+    'prettier/prettier': 'error',
+};
 
 export default defineConfig([
     {
-        files: ['**/*.{js,mjs,cjs}'],
-        plugins: { js, prettier: prettierPlugin },
+        files: ['**/*.{js,mjs,cjs}', 'bin/www'],
         languageOptions: { globals: globals.node },
+        plugins: {js, prettier: prettierPlugin},
         rules: {
-            ...js.configs.recommended.rules,
+            ...js.configs.all.rules,
             ...prettierConfig.rules,
             ...prettierPlugin.configs.recommended.rules,
-            'prettier/prettier': 'error',
+            ...customRules,
         },
     },
     {
+        extends: ['json/recommended'],
         files: ['**/*.json'],
-        plugins: { json },
         language: 'json/json',
-        extends: ['json/recommended'],
+        plugins: { json },
     },
     {
+        extends: ['json/recommended'],
         files: ['**/*.jsonc'],
-        plugins: { json },
         language: 'json/jsonc',
-        extends: ['json/recommended'],
+        plugins: { json },
     },
     {
-        files: ['**/*.json5'],
-        plugins: { json },
-        language: 'json/json5',
         extends: ['json/recommended'],
+        files: ['**/*.json5'],
+        language: 'json/json5',
+        plugins: {json},
     },
 ]);
