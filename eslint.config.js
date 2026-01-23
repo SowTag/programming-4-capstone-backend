@@ -1,5 +1,5 @@
 import * as prettierConfig from 'eslint-config-prettier/prettier';
-import {defineConfig} from 'eslint/config';
+import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import js from '@eslint/js';
 import json from '@eslint/json';
@@ -20,7 +20,7 @@ export default defineConfig([
     {
         files: ['**/*.{js,mjs,cjs}', 'bin/www'],
         languageOptions: { globals: globals.node },
-        plugins: {js, prettier: prettierPlugin},
+        plugins: { js, prettier: prettierPlugin },
         rules: {
             ...js.configs.all.rules,
             ...prettierConfig.rules,
@@ -44,6 +44,6 @@ export default defineConfig([
         extends: ['json/recommended'],
         files: ['**/*.json5'],
         language: 'json/json5',
-        plugins: {json},
+        plugins: { json },
     },
 ]);

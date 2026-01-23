@@ -4,8 +4,8 @@
     "description": "",
     "main": "src/app.js",
     "scripts": {
-        "start": "node src/app.js",
-        "dev": "nodemon src/app.js",
+        "start": "NODE_ENV=production node bin/www",
+        "dev": "DEBUG=*:* nodemon bin/www",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write ."
@@ -16,6 +16,7 @@
     "type": "module",
     "dependencies": {
         "express": "^5.2.1",
+        "morgan": "^1.10.1",
         "sequelize": "^6.37.7",
         "sqlite3": "^5.1.7"
     },
