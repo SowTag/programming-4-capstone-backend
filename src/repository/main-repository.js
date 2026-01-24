@@ -59,8 +59,7 @@ export const UsersRepository = sequelize.define('users', {
         primaryKey: true,
         autoIncrement: true,
     },
-    name: DataTypes.STRING,
-    age: DataTypes.INTEGER,
+    username: DataTypes.STRING,
     email: DataTypes.STRING,
 });
 
