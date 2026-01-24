@@ -13,6 +13,7 @@ const customRules = {
     'no-magic-numbers': 'off',
     'no-ternary': 'off',
     'no-var': 'error',
+    'no-warning-comments': 'off',
     'one-var': 'off',
     'prettier/prettier': 'error',
 };
