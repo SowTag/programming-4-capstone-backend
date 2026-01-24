@@ -81,4 +81,5 @@ await MapsRepository.sync();
 await RoutesRepository.sync();
 await ObstaclesRepository.sync();
 await UsersRepository.sync();
+await WaypointsRepository.sync();
 debug('sync finished');
