@@ -38,8 +38,6 @@ export const WaypointsRepository = sequelize.define('waypoints', {
     name: DataTypes.STRING,
 });
 
-// TODO: This is bad and the lab (https://lms.jala.university/courses/602/assignments/11334) is wrong. We should NOT
-// Store distance and there hasn't been a proper way to store the route info provided. Very bad!
 export const RoutesRepository = sequelize.define('routes', {
     id: {
         type: DataTypes.INTEGER,
@@ -51,6 +49,7 @@ export const RoutesRepository = sequelize.define('routes', {
     endX: DataTypes.INTEGER,
     endY: DataTypes.INTEGER,
     distance: DataTypes.INTEGER,
+    path: DataTypes.JSON,
 });
 
 export const UsersRepository = sequelize.define('users', {
@@ -76,9 +75,9 @@ MapsRepository.hasMany(WaypointsRepository, {
 });
 
 debug('sync started');
-await MapsRepository.sync();
-await RoutesRepository.sync();
-await ObstaclesRepository.sync();
-await UsersRepository.sync();
-await WaypointsRepository.sync();
+await MapsRepository.sync({ alter: true });
+await RoutesRepository.sync({ alter: true });
+await ObstaclesRepository.sync({ alter: true });
+await UsersRepository.sync({ alter: true });
+await WaypointsRepository.sync({ alter: true });
 debug('sync finished');
