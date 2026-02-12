@@ -1,4 +1,6 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+/* eslint-disable sort-keys, no-invalid-this */
 
 const mockUsersRepository = {
     create: jest.fn(),
@@ -25,7 +27,10 @@ describe('User service CRUD operations', () => {
 
     describe('createUser', () => {
         it('should create a user successfully', async () => {
-            const userData = { username: 'testuser', email: 'test@example.com' };
+            const userData = {
+                username: 'testuser',
+                email: 'test@example.com',
+            };
 
             mockUsersRepository.create.mockResolvedValue({
                 id: 1,
@@ -33,7 +38,9 @@ describe('User service CRUD operations', () => {
                 email: 'test@example.com',
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await createUser(userData);
@@ -44,8 +51,13 @@ describe('User service CRUD operations', () => {
         });
 
         it('should handle errors during creation', async () => {
-            mockUsersRepository.create.mockRejectedValue(new Error('Some database error'));
-            const result = await createUser({ username: 'fail', email: 'fail@example.com' });
+            mockUsersRepository.create.mockRejectedValue(
+                new Error('Some database error'),
+            );
+            const result = await createUser({
+                username: 'fail',
+                email: 'fail@example.com',
+            });
             expect(result.status).toBe(500);
             expect(result.error.code).toBe('user_create_failed');
         });
@@ -58,14 +70,18 @@ describe('User service CRUD operations', () => {
                     id: 1,
                     username: 'user1',
                     email: 'u1@example.com',
-                    get: function () { return this; }
+                    get() {
+                        return this;
+                    },
                 },
                 {
                     id: 2,
                     username: 'user2',
                     email: 'u2@example.com',
-                    get: function () { return this; }
-                }
+                    get() {
+                        return this;
+                    },
+                },
             ]);
 
             const result = await listUsers();
@@ -81,7 +97,9 @@ describe('User service CRUD operations', () => {
             mockUsersRepository.findByPk.mockResolvedValue({
                 id: 1,
                 username: 'user1',
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await getUserById(1);
@@ -108,7 +126,9 @@ describe('User service CRUD operations', () => {
                     Object.assign(this, data);
                     return Promise.resolve(this);
                 }),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             };
 
             mockUsersRepository.findByPk.mockResolvedValue(existingUser);
@@ -135,7 +155,9 @@ describe('User service CRUD operations', () => {
 
             const result = await deleteUser(1);
 
-            expect(mockUsersRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(mockUsersRepository.destroy).toHaveBeenCalledWith({
+                where: { id: 1 },
+            });
             expect(result.status).toBe(204);
         });
 

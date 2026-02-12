@@ -31,6 +31,7 @@ const toRouteDto = route => {
         updatedAt: plainRoute.updatedAt,
     };
 };
+
 /* eslint-enable sort-keys, id-length */
 
 export async function createRoute(createRouteRequest) {

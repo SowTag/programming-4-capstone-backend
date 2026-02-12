@@ -1,4 +1,6 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+/* eslint-disable sort-keys, camelcase, id-length, no-invalid-this */
 
 const mockMapsRepository = {
     findByPk: jest.fn(),
@@ -20,7 +22,8 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/obstacle-service.js');
-const { createObstacle, getObstacleById, updateObstacle, deleteObstacle } = service;
+const { createObstacle, getObstacleById, updateObstacle, deleteObstacle } =
+    service;
 
 describe('Obstacle service CRUD operations', () => {
     beforeEach(() => {
@@ -32,7 +35,7 @@ describe('Obstacle service CRUD operations', () => {
             const obstacleData = {
                 mapId: 1,
                 position: { x: 5, y: 5 },
-                size: 1
+                size: 1,
             };
 
             mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
@@ -45,7 +48,9 @@ describe('Obstacle service CRUD operations', () => {
                 size: 1,
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await createObstacle(obstacleData);
@@ -59,7 +64,10 @@ describe('Obstacle service CRUD operations', () => {
         it('should fail if map does not exist', async () => {
             mockMapsRepository.findByPk.mockResolvedValue(null);
 
-            const result = await createObstacle({ mapId: 999, position: { x: 1, y: 1 } });
+            const result = await createObstacle({
+                mapId: 999,
+                position: { x: 1, y: 1 },
+            });
 
             expect(result.status).toBe(404);
             expect(result.error.code).toBe('map_not_found');
@@ -76,7 +84,9 @@ describe('Obstacle service CRUD operations', () => {
                 size: 1,
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await getObstacleById(1);
@@ -106,18 +116,22 @@ describe('Obstacle service CRUD operations', () => {
                     Object.assign(this, data);
                     return Promise.resolve(this);
                 }),
-                get: function () { return this; },
+                get() {
+                    return this;
+                },
                 createdAt: new Date(),
                 updatedAt: new Date(),
             };
 
-            mockObstaclesRepository.findByPk.mockResolvedValue(existingObstacle);
+            mockObstaclesRepository.findByPk.mockResolvedValue(
+                existingObstacle,
+            );
             mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
 
             const updateData = {
                 mapId: 1,
                 position: { x: 6, y: 6 },
-                size: 2
+                size: 2,
             };
 
             const result = await updateObstacle(1, updateData);
@@ -129,7 +143,7 @@ describe('Obstacle service CRUD operations', () => {
                 map_id: 1,
                 size: 2,
                 x: 6,
-                y: 6
+                y: 6,
             });
         });
 
@@ -157,7 +171,9 @@ describe('Obstacle service CRUD operations', () => {
 
             const result = await deleteObstacle(1);
 
-            expect(mockObstaclesRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(mockObstaclesRepository.destroy).toHaveBeenCalledWith({
+                where: { id: 1 },
+            });
             expect(result.status).toBe(204);
         });
 

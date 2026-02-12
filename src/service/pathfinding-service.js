@@ -9,17 +9,21 @@ import debugLib from 'debug';
 
 const debug = debugLib('app:pathfinding-service');
 
-/* eslint-disable sort-keys */
+/* eslint-disable sort-keys, camelcase, id-length, max-params */
 
 function runAStar(map, start, dest, obstacles) {
     const gridWidth = map.width;
     const gridHeight = map.height;
 
     const isValid = (x, y) => {
-        if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) return false;
+        if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) {
+            return false;
+        }
 
         for (const obs of obstacles) {
-            if (obs.x === x && obs.y === y) return false;
+            if (obs.x === x && obs.y === y) {
+                return false;
+            }
         }
         return true;
     };
@@ -34,7 +38,6 @@ function runAStar(map, start, dest, obstacles) {
     const fScore = new Map();
 
     const startKey = `${start.x},${start.y}`;
-    const destKey = `${dest.x},${dest.y}`;
 
     gScore.set(startKey, 0);
     fScore.set(startKey, heuristic(start, dest));
@@ -69,8 +72,12 @@ function runAStar(map, start, dest, obstacles) {
 
         for (const neighbor of neighbors) {
             const neighborKey = `${neighbor.x},${neighbor.y}`;
-            if (closedSet.has(neighborKey)) continue;
-            if (!isValid(neighbor.x, neighbor.y)) continue;
+            if (closedSet.has(neighborKey)) {
+                continue;
+            }
+            if (!isValid(neighbor.x, neighbor.y)) {
+                continue;
+            }
 
             const tentativeGScore = gScore.get(currentKey) + 1;
 
@@ -80,7 +87,9 @@ function runAStar(map, start, dest, obstacles) {
                 const f = tentativeGScore + heuristic(neighbor, dest);
                 fScore.set(neighborKey, f);
 
-                if (!openSet.find(n => n.x === neighbor.x && n.y === neighbor.y)) {
+                if (
+                    !openSet.find(n => n.x === neighbor.x && n.y === neighbor.y)
+                ) {
                     openSet.push({ x: neighbor.x, y: neighbor.y, f });
                 }
             }
@@ -90,7 +99,6 @@ function runAStar(map, start, dest, obstacles) {
     return null;
 }
 
-
 export async function validatePoints(mapId, start, dest) {
     try {
         const map = await MapsRepository.findByPk(mapId);
@@ -98,15 +106,24 @@ export async function validatePoints(mapId, start, dest) {
             return Result.fail(404, 'map_not_found', 'Map not found');
         }
 
-        const isValid = (point) =>
-            point.x >= 0 && point.x < map.width &&
-            point.y >= 0 && point.y < map.height;
+        const isValid = point =>
+            point.x >= 0 &&
+            point.x < map.width &&
+            point.y >= 0 &&
+            point.y < map.height;
 
         if (!isValid(start) || !isValid(dest)) {
-            return Result.fail(400, 'invalid_points', 'Start or destination points are out of map bounds.');
+            return Result.fail(
+                400,
+                'invalid_points',
+                'Start or destination points are out of map bounds.',
+            );
         }
 
-        return Result.ok({ message: "The points and the map are valid and exist in the database." });
+        return Result.ok({
+            message:
+                'The points and the map are valid and exist in the database.',
+        });
     } catch (err) {
         debug(err);
         return Result.fail(500, 'validation_error', err.message);
@@ -116,7 +133,7 @@ export async function validatePoints(mapId, start, dest) {
 export async function validateMapConfig(mapId) {
     try {
         const map = await MapsRepository.findByPk(mapId, {
-            include: [ObstaclesRepository, WaypointsRepository]
+            include: [ObstaclesRepository, WaypointsRepository],
         });
 
         if (!map) {
@@ -126,44 +143,68 @@ export async function validateMapConfig(mapId) {
         let configValid = true;
 
         map.obstacles?.forEach(obs => {
-            if (obs.x < 0 || obs.x >= map.width || obs.y < 0 || obs.y >= map.height) configValid = false;
+            if (
+                obs.x < 0 ||
+                obs.x >= map.width ||
+                obs.y < 0 ||
+                obs.y >= map.height
+            ) {
+                configValid = false;
+            }
         });
 
         map.waypoints?.forEach(wp => {
-            if (wp.x < 0 || wp.x >= map.width || wp.y < 0 || wp.y >= map.height) configValid = false;
+            if (
+                wp.x < 0 ||
+                wp.x >= map.width ||
+                wp.y < 0 ||
+                wp.y >= map.height
+            ) {
+                configValid = false;
+            }
         });
 
         if (!configValid) {
-            return Result.fail(400, 'invalid_configuration', 'Map configuration contains items out of bounds.');
+            return Result.fail(
+                400,
+                'invalid_configuration',
+                'Map configuration contains items out of bounds.',
+            );
         }
 
-        return Result.ok({ message: "The map has been correctly configured with obstacles and stopping points." });
-
+        return Result.ok({
+            message:
+                'The map has been correctly configured with obstacles and stopping points.',
+        });
     } catch (err) {
         debug(err);
         return Result.fail(500, 'validation_error', err.message);
     }
 }
 
-export async function findPath(data) {
+export function findPath(data) {
     try {
         const { start_point, destination_point, map_data } = data;
 
-        const path = runAStar(map_data, start_point, destination_point, map_data.obstacles || []);
+        const path = runAStar(
+            map_data,
+            start_point,
+            destination_point,
+            map_data.obstacles || [],
+        );
 
         if (!path) {
             return Result.fail(404, 'path_not_found', 'No optimal path found.');
         }
 
         return Result.ok({ optimal_path: path });
-
     } catch (err) {
         debug(err);
         return Result.fail(500, 'algorithm_error', err.message);
     }
 }
 
-export async function traverseMap(data) {
+export function traverseMap(data) {
     try {
         const { optimal_path, map_data } = data;
 
@@ -178,24 +219,32 @@ export async function traverseMap(data) {
         }
 
         if (!valid) {
-            return Result.fail(400, 'collision_detected', 'The path collides with obstacles.');
+            return Result.fail(
+                400,
+                'collision_detected',
+                'The path collides with obstacles.',
+            );
         }
 
-        return Result.ok({ message: "The map traversal was completed successfully, avoiding obstacles and visiting stopping points." });
-
+        return Result.ok({
+            message:
+                'The map traversal was completed successfully, avoiding obstacles and visiting stopping points.',
+        });
     } catch (err) {
         debug(err);
         return Result.fail(500, 'traversal_error', err.message);
     }
 }
 
-export async function optimizePath(data) {
+export function optimizePath(data) {
     try {
         const { optimal_path, user_preferences } = data;
 
         let distance = 0;
         for (let i = 0; i < optimal_path.length - 1; i++) {
-            distance += Math.abs(optimal_path[i].x - optimal_path[i + 1].x) + Math.abs(optimal_path[i].y - optimal_path[i + 1].y);
+            distance +=
+                Math.abs(optimal_path[i].x - optimal_path[i + 1].x) +
+                Math.abs(optimal_path[i].y - optimal_path[i + 1].y);
         }
 
         const speed = user_preferences?.speed || 1;
@@ -204,29 +253,34 @@ export async function optimizePath(data) {
         return Result.ok({
             optimized_path: optimal_path,
             distance,
-            duration
+            duration,
         });
-
     } catch (err) {
         debug(err);
         return Result.fail(500, 'optimization_error', err.message);
     }
 }
 
-export async function validateStops(data) {
+export function validateStops(data) {
     try {
         const { optimized_path, stopping_points } = data;
 
         const allStopsVisited = stopping_points.every(stop =>
-            optimized_path.some(p => p.x === stop.x && p.y === stop.y)
+            optimized_path.some(p => p.x === stop.x && p.y === stop.y),
         );
 
         if (!allStopsVisited) {
-            return Result.fail(400, 'stops_missed', 'The path does not cover all stopping points.');
+            return Result.fail(
+                400,
+                'stops_missed',
+                'The path does not cover all stopping points.',
+            );
         }
 
-        return Result.ok({ message: "The calculated route meets all stopping point restrictions." });
-
+        return Result.ok({
+            message:
+                'The calculated route meets all stopping point restrictions.',
+        });
     } catch (err) {
         debug(err);
         return Result.fail(500, 'validation_error', err.message);
@@ -242,12 +296,13 @@ export async function saveRoute(data) {
             return Result.fail(404, 'map_not_found', 'Map not found');
         }
 
-        const start = optimized_path[0];
-        const end = optimized_path[optimized_path.length - 1];
+        const { 0: start, [optimized_path.length - 1]: end } = optimized_path;
 
         let distance = 0;
         for (let i = 0; i < optimized_path.length - 1; i++) {
-            distance += Math.abs(optimized_path[i].x - optimized_path[i + 1].x) + Math.abs(optimized_path[i].y - optimized_path[i + 1].y);
+            distance +=
+                Math.abs(optimized_path[i].x - optimized_path[i + 1].x) +
+                Math.abs(optimized_path[i].y - optimized_path[i + 1].y);
         }
 
         await RoutesRepository.create({
@@ -257,11 +312,13 @@ export async function saveRoute(data) {
             endX: end.x,
             endY: end.y,
             distance,
-            path: optimized_path
+            path: optimized_path,
         });
 
-        return Result.ok({ message: "The optimal route has been successfully stored in the database." });
-
+        return Result.ok({
+            message:
+                'The optimal route has been successfully stored in the database.',
+        });
     } catch (err) {
         debug(err);
         return Result.fail(500, 'save_error', err.message);
@@ -275,5 +332,5 @@ export default {
     traverseMap,
     optimizePath,
     validateStops,
-    saveRoute
+    saveRoute,
 };

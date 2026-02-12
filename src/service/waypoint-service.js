@@ -73,7 +73,7 @@ export async function getWaypointById(id) {
 }
 
 // Again not much to do here w/o sacrificing readability
-// eslint-disable-next-line max-statements
+
 export async function updateWaypoint(id, waypoint) {
     try {
         const existing = await WaypointsRepository.findByPk(id);

@@ -1,5 +1,7 @@
-import { jest } from '@jest/globals';
-import { ok, fail, mapToResponse } from '../utils/result.js';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fail, mapToResponse, ok } from '../utils/result.js';
+
+/* eslint-disable sort-keys */
 
 describe('Result pattern', () => {
     describe('ok', () => {
@@ -9,7 +11,7 @@ describe('Result pattern', () => {
             expect(result).toEqual({
                 ok: true,
                 status: 200,
-                data
+                data,
             });
         });
 
@@ -19,7 +21,7 @@ describe('Result pattern', () => {
             expect(result).toEqual({
                 ok: true,
                 status: 201,
-                data
+                data,
             });
         });
     });
@@ -33,8 +35,8 @@ describe('Result pattern', () => {
                 error: {
                     code: 'bad_request',
                     message: 'Invalid input',
-                    details: null
-                }
+                    details: null,
+                },
             });
         });
 
@@ -46,6 +48,7 @@ describe('Result pattern', () => {
     });
 
     describe('mapToResponse', () => {
+        // eslint-disable-next-line init-declarations
         let mockRes;
 
         beforeEach(() => {
@@ -86,28 +89,30 @@ describe('Result pattern', () => {
                 error: {
                     code: 'not_found',
                     message: 'Not Found',
-                    details: null
-                }
+                    details: null,
+                },
             });
         });
 
         it('should handle invalid result object', () => {
             mapToResponse(null, mockRes);
             expect(mockRes.status).toHaveBeenCalledWith(500);
-            expect(mockRes.json).toHaveBeenCalledWith(expect.objectContaining({
-                error: expect.objectContaining({ code: 'invalid_result' })
-            }));
+            expect(mockRes.json).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    error: expect.objectContaining({ code: 'invalid_result' }),
+                }),
+            );
         });
 
         it('should handle result with missing status/error (defaults)', () => {
-            const result = { ok: false }; // no status/error
+            const result = { ok: false };
             mapToResponse(result, mockRes);
             expect(mockRes.status).toHaveBeenCalledWith(500);
             expect(mockRes.json).toHaveBeenCalledWith({
                 error: {
                     code: 'internal_error',
-                    message: 'Unknown error'
-                }
+                    message: 'Unknown error',
+                },
             });
         });
     });

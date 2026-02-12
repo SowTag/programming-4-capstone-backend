@@ -7,21 +7,23 @@ import { z } from 'zod';
 const router = express.Router();
 
 /* eslint-disable */
-const CreateRouteBodySchema = z.object({
-    mapId: z.number().int().positive(),
-    start: z.object({
-        x: z.number().min(0),
-        y: z.number().min(0),
-    }),
-    end: z.object({
-        x: z.number().min(0),
-        y: z.number().min(0),
-    }),
-    distance: z.number().int().min(0),
-}).strict();
+const CreateRouteBodySchema = z
+    .object({
+        mapId: z.number().int().positive(),
+        start: z.object({
+            x: z.number().min(0),
+            y: z.number().min(0),
+        }),
+        end: z.object({
+            x: z.number().min(0),
+            y: z.number().min(0),
+        }),
+        distance: z.number().int().min(0),
+    })
+    .strict();
 
 const RouteIDParamSchema = z.object({
-    id: z.coerce.number().int().positive()
+    id: z.coerce.number().int().positive(),
 });
 /* eslint-enable */
 

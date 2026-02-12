@@ -85,7 +85,7 @@ export async function getMapById(id) {
 }
 
 // Not much I can do here without sacrificing readability
-// eslint-disable-next-line max-statements
+
 export async function updateMap(id, map) {
     try {
         const existing = await MapsRepository.findByPk(id);

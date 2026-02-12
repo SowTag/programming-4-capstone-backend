@@ -20,6 +20,7 @@ const toUserDto = user => {
         updatedAt: plainUser.updatedAt,
     };
 };
+
 /* eslint-enable sort-keys */
 
 export async function createUser(createUserRequest) {

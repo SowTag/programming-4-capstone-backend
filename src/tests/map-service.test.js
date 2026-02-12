@@ -1,8 +1,10 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-// this test has a bunch of shady unstable_ methods from jest. still not sure how they don't non-experimentally
-// support ESM in 2026 lol
-// guess vibe coders don't test (?
+/* eslint-disable sort-keys, camelcase, id-length */
+
+// This test has a bunch of shady unstable_ methods from jest. still not sure how they don't non-experimentally
+// Support ESM in 2026 lol
+// Guess vibe coders don't test (?
 
 const mockMapsRepository = {
     create: jest.fn(),
@@ -45,7 +47,7 @@ describe('Map service CRUD operations', () => {
             const mapData = {
                 name: 'Test Map',
                 dimensions: { width: 10, height: 10 },
-                obstacles: [{ x: 1, y: 1 }]
+                obstacles: [{ x: 1, y: 1 }],
             };
 
             mockMapsRepository.create.mockResolvedValue({
@@ -55,7 +57,9 @@ describe('Map service CRUD operations', () => {
                 height: 10,
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             mockMapsRepository.findByPk.mockResolvedValue({
@@ -66,7 +70,9 @@ describe('Map service CRUD operations', () => {
                 obstacles: [{ id: 1, x: 1, y: 1, size: 1, map_id: 1 }],
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await createMap(mapData);
@@ -74,7 +80,7 @@ describe('Map service CRUD operations', () => {
             expect(mockMapsRepository.create).toHaveBeenCalledWith({
                 name: 'Test Map',
                 width: 10,
-                height: 10
+                height: 10,
             });
             expect(mockObstaclesRepository.bulkCreate).toHaveBeenCalled();
             expect(result.status).toBe(201);
@@ -82,9 +88,14 @@ describe('Map service CRUD operations', () => {
         });
 
         it('should handle errors during creation', async () => {
-            mockMapsRepository.create.mockRejectedValue(new Error('Database error'));
+            mockMapsRepository.create.mockRejectedValue(
+                new Error('Database error'),
+            );
 
-            const result = await createMap({ name: 'Fail', dimensions: { width: 5, height: 5 } });
+            const result = await createMap({
+                name: 'Fail',
+                dimensions: { width: 5, height: 5 },
+            });
 
             expect(result.status).toBe(500);
             expect(result.error.code).toBe('map_create_failed');
@@ -101,7 +112,9 @@ describe('Map service CRUD operations', () => {
                 obstacles: [],
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             };
 
             mockMapsRepository.findByPk.mockResolvedValue(mapData);
@@ -127,7 +140,9 @@ describe('Map service CRUD operations', () => {
             const existingMap = {
                 id: 1,
                 update: jest.fn().mockResolvedValue(true),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             };
 
             mockMapsRepository.findByPk
@@ -140,13 +155,15 @@ describe('Map service CRUD operations', () => {
                     obstacles: [],
                     createdAt: new Date(),
                     updatedAt: new Date(),
-                    get: function () { return this; }
+                    get() {
+                        return this;
+                    },
                 });
 
             const updateData = {
                 name: 'Updated Map',
                 dimensions: { width: 15, height: 15 },
-                obstacles: []
+                obstacles: [],
             };
 
             const result = await updateMap(1, updateData);

@@ -72,7 +72,6 @@ export async function getObstacleById(id) {
     }
 }
 
-// eslint-disable-next-line max-statements
 export async function updateObstacle(id, obstacle) {
     try {
         const existing = await ObstaclesRepository.findByPk(id);

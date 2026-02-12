@@ -7,13 +7,15 @@ import { z } from 'zod';
 const router = express.Router();
 
 /* eslint-disable */
-const CreateUpdateUserBodySchema = z.object({
-    username: z.string().nonempty(),
-    email: z.email(),
-}).strict();
+const CreateUpdateUserBodySchema = z
+    .object({
+        username: z.string().nonempty(),
+        email: z.email(),
+    })
+    .strict();
 
 const UserIDParamSchema = z.object({
-    id: z.coerce.number().int().positive()
+    id: z.coerce.number().int().positive(),
 });
 /* eslint-enable */
 

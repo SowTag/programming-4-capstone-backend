@@ -3,10 +3,10 @@ import express from 'express';
 import mapsController from './controller/map-controller.js';
 import morgan from 'morgan';
 import obstaclesController from './controller/obstacle-controller.js';
+import pathfindingController from './controller/pathfinding-controller.js';
 import routesController from './controller/route-controller.js';
 import usersController from './controller/user-controller.js';
 import waypointsController from './controller/waypoint-controller.js';
-import pathfindingController from './controller/pathfinding-controller.js';
 
 const app = express();
 

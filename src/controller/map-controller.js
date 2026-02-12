@@ -7,23 +7,24 @@ import { z } from 'zod';
 const router = express.Router();
 
 /* eslint-disable */
-const CreateUpdateMapBodySchema = z.object({
-    name: z.string().nonempty(),
-    dimensions: z.object({
-        height: z.number().min(1),
-        width: z.number().min(1),
-    }),
-    obstacles: z.array(
-        z.object({
-            x: z.number().min(0),
-            y: z.number().min(0),
+const CreateUpdateMapBodySchema = z
+    .object({
+        name: z.string().nonempty(),
+        dimensions: z.object({
+            height: z.number().min(1),
+            width: z.number().min(1),
         }),
-    ),
-
-}).strict();
+        obstacles: z.array(
+            z.object({
+                x: z.number().min(0),
+                y: z.number().min(0),
+            }),
+        ),
+    })
+    .strict();
 
 const MapIDParamSchema = z.object({
-    id: z.coerce.number().int().positive()
+    id: z.coerce.number().int().positive(),
 });
 
 /* eslint-enable */

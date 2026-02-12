@@ -1,4 +1,6 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+/* eslint-disable sort-keys, camelcase, id-length */
 
 const mockMapsRepository = {
     findByPk: jest.fn(),
@@ -47,7 +49,9 @@ describe('Route service CRUD operations', () => {
                 endY: 5,
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await createRoute(routeData);
@@ -83,7 +87,9 @@ describe('Route service CRUD operations', () => {
                 startY: 0,
                 endX: 5,
                 endY: 5,
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await getRouteById(1);
@@ -107,7 +113,9 @@ describe('Route service CRUD operations', () => {
 
             const result = await deleteRoute(1);
 
-            expect(mockRoutesRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(mockRoutesRepository.destroy).toHaveBeenCalledWith({
+                where: { id: 1 },
+            });
             expect(result.status).toBe(204);
         });
 

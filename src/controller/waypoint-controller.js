@@ -7,17 +7,19 @@ import { z } from 'zod';
 const router = express.Router();
 
 /* eslint-disable */
-const CreateUpdateWaypointBodySchema = z.object({
-    mapId: z.number().int().positive(),
-    position: z.object({
-        x: z.number().min(0),
-        y: z.number().min(0),
-    }),
-    name: z.string().nonempty(),
-}).strict();
+const CreateUpdateWaypointBodySchema = z
+    .object({
+        mapId: z.number().int().positive(),
+        position: z.object({
+            x: z.number().min(0),
+            y: z.number().min(0),
+        }),
+        name: z.string().nonempty(),
+    })
+    .strict();
 
 const WaypointIDParamSchema = z.object({
-    id: z.coerce.number().int().positive()
+    id: z.coerce.number().int().positive(),
 });
 /* eslint-enable */
 

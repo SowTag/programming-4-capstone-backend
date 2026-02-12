@@ -1,4 +1,6 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+/* eslint-disable sort-keys, camelcase, id-length */
 
 const mockMapsRepository = {
     findByPk: jest.fn(),
@@ -20,7 +22,8 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/waypoint-service.js');
-const { createWaypoint, getWaypointById, updateWaypoint, deleteWaypoint } = service;
+const { createWaypoint, getWaypointById, updateWaypoint, deleteWaypoint } =
+    service;
 
 describe('Waypoint service CRUD operations', () => {
     beforeEach(() => {
@@ -32,7 +35,7 @@ describe('Waypoint service CRUD operations', () => {
             const waypointData = {
                 mapId: 1,
                 position: { x: 2, y: 2 },
-                name: 'Start'
+                name: 'Start',
             };
 
             mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
@@ -45,7 +48,9 @@ describe('Waypoint service CRUD operations', () => {
                 name: 'Start',
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await createWaypoint(waypointData);
@@ -59,7 +64,10 @@ describe('Waypoint service CRUD operations', () => {
         it('should fail if map does not exist', async () => {
             mockMapsRepository.findByPk.mockResolvedValue(null);
 
-            const result = await createWaypoint({ mapId: 999, position: { x: 1, y: 1 } });
+            const result = await createWaypoint({
+                mapId: 999,
+                position: { x: 1, y: 1 },
+            });
 
             expect(result.status).toBe(404);
             expect(result.error.code).toBe('map_not_found');
@@ -76,7 +84,9 @@ describe('Waypoint service CRUD operations', () => {
                 name: 'Start',
                 createdAt: new Date(),
                 updatedAt: new Date(),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             });
 
             const result = await getWaypointById(1);
@@ -99,25 +109,29 @@ describe('Waypoint service CRUD operations', () => {
             const existingWaypoint = {
                 id: 1,
                 update: jest.fn().mockResolvedValue(true),
-                get: function () { return this; }
+                get() {
+                    return this;
+                },
             };
 
-            mockWaypointsRepository.findByPk.mockResolvedValue(existingWaypoint);
+            mockWaypointsRepository.findByPk.mockResolvedValue(
+                existingWaypoint,
+            );
             mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
 
             const updateData = {
                 mapId: 1,
                 position: { x: 3, y: 3 },
-                name: 'Moved'
+                name: 'Moved',
             };
 
-            const result = await updateWaypoint(1, updateData);
+            await updateWaypoint(1, updateData);
 
             expect(existingWaypoint.update).toHaveBeenCalledWith({
                 map_id: 1,
                 x: 3,
                 y: 3,
-                name: 'Moved'
+                name: 'Moved',
             });
         });
 
@@ -143,7 +157,9 @@ describe('Waypoint service CRUD operations', () => {
 
             const result = await deleteWaypoint(1);
 
-            expect(mockWaypointsRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(mockWaypointsRepository.destroy).toHaveBeenCalledWith({
+                where: { id: 1 },
+            });
             expect(result.status).toBe(204);
         });
 

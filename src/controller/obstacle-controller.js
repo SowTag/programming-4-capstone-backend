@@ -7,17 +7,19 @@ import { z } from 'zod';
 const router = express.Router();
 
 /* eslint-disable */
-const CreateUpdateObstacleBodySchema = z.object({
-    mapId: z.number().int().positive(),
-    position: z.object({
-        x: z.number().min(0),
-        y: z.number().min(0),
-    }),
-    size: z.number().min(1),
-}).strict();
+const CreateUpdateObstacleBodySchema = z
+    .object({
+        mapId: z.number().int().positive(),
+        position: z.object({
+            x: z.number().min(0),
+            y: z.number().min(0),
+        }),
+        size: z.number().min(1),
+    })
+    .strict();
 
 const ObstacleIDParamSchema = z.object({
-    id: z.coerce.number().int().positive()
+    id: z.coerce.number().int().positive(),
 });
 /* eslint-enable */
 
