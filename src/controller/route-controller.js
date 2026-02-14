@@ -36,6 +36,19 @@ router.post(
     },
 );
 
+const ListRoutesQuerySchema = z.object({
+    mapId: z.coerce.number().int().positive().optional(),
+});
+
+router.get(
+    '/',
+    validationMiddleware(null, null, ListRoutesQuerySchema),
+    async (req, res) => {
+        const result = await service.listRoutes(req.query.mapId);
+        return Result.mapToResponse(result, res);
+    },
+);
+
 router.get(
     '/:id',
     validationMiddleware(null, RouteIDParamSchema),

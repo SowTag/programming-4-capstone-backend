@@ -61,6 +61,21 @@ export async function createRoute(createRouteRequest) {
     }
 }
 
+export async function listRoutes(mapId) {
+    try {
+        const where = {};
+        if (mapId) {
+            where.map_id = mapId;
+        }
+
+        const routes = await RoutesRepository.findAll({ where });
+        return Result.ok(routes.map(toRouteDto));
+    } catch (err) {
+        debug('Failed to list routes', err.message, err.stack?.split('\n'));
+        return Result.fail(500, 'route_list_failed', 'Failed to list routes');
+    }
+}
+
 export async function getRouteById(id) {
     try {
         const route = await RoutesRepository.findByPk(id);
@@ -98,4 +113,5 @@ export default {
     createRoute,
     deleteRoute,
     getRouteById,
+    listRoutes,
 };

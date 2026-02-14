@@ -55,6 +55,25 @@ export async function createObstacle(createObstacleRequest) {
     }
 }
 
+export async function listObstacles(mapId) {
+    try {
+        const where = {};
+        if (mapId) {
+            where.map_id = mapId;
+        }
+
+        const obstacles = await ObstaclesRepository.findAll({ where });
+        return Result.ok(obstacles.map(toObstacleDto));
+    } catch (err) {
+        debug('Failed to list obstacles', err.message, err.stack?.split('\n'));
+        return Result.fail(
+            500,
+            'obstacle_list_failed',
+            'Failed to list obstacles',
+        );
+    }
+}
+
 export async function getObstacleById(id) {
     try {
         const obstacle = await ObstaclesRepository.findByPk(id);
@@ -126,5 +145,6 @@ export default {
     createObstacle,
     deleteObstacle,
     getObstacleById,
+    listObstacles,
     updateObstacle,
 };

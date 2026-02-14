@@ -32,6 +32,19 @@ router.post(
     },
 );
 
+const ListObstaclesQuerySchema = z.object({
+    mapId: z.coerce.number().int().positive().optional(),
+});
+
+router.get(
+    '/',
+    validationMiddleware(null, null, ListObstaclesQuerySchema),
+    async (req, res) => {
+        const result = await service.listObstacles(req.query.mapId);
+        return Result.mapToResponse(result, res);
+    },
+);
+
 router.get(
     '/:id',
     validationMiddleware(null, ObstacleIDParamSchema),

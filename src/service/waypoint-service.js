@@ -55,6 +55,25 @@ export async function createWaypoint(createWaypointRequest) {
     }
 }
 
+export async function listWaypoints(mapId) {
+    try {
+        const where = {};
+        if (mapId) {
+            where.map_id = mapId;
+        }
+
+        const waypoints = await WaypointsRepository.findAll({ where });
+        return Result.ok(waypoints.map(toWaypointDto));
+    } catch (err) {
+        debug('Failed to list waypoints', err.message, err.stack?.split('\n'));
+        return Result.fail(
+            500,
+            'waypoint_list_failed',
+            'Failed to list waypoints',
+        );
+    }
+}
+
 export async function getWaypointById(id) {
     try {
         const waypoint = await WaypointsRepository.findByPk(id);
@@ -128,5 +147,6 @@ export default {
     createWaypoint,
     deleteWaypoint,
     getWaypointById,
+    listWaypoints,
     updateWaypoint,
 };

@@ -32,6 +32,19 @@ router.post(
     },
 );
 
+const ListWaypointsQuerySchema = z.object({
+    mapId: z.coerce.number().int().positive().optional(),
+});
+
+router.get(
+    '/',
+    validationMiddleware(null, null, ListWaypointsQuerySchema),
+    async (req, res) => {
+        const result = await service.listWaypoints(req.query.mapId);
+        return Result.mapToResponse(result, res);
+    },
+);
+
 router.get(
     '/:id',
     validationMiddleware(null, WaypointIDParamSchema),

@@ -11,6 +11,7 @@ const mockMapsRepository = {
     findByPk: jest.fn(),
     update: jest.fn(),
     destroy: jest.fn(),
+    findAll: jest.fn(),
     hasMany: jest.fn(),
     sync: jest.fn(),
 };
@@ -35,7 +36,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/map-service.js');
-const { createMap, getMapById, updateMap, deleteMap } = service;
+const { createMap, getMapById, listMaps, updateMap, deleteMap } = service;
 
 describe('Map service CRUD operations', () => {
     beforeEach(() => {
@@ -99,6 +100,64 @@ describe('Map service CRUD operations', () => {
 
             expect(result.status).toBe(500);
             expect(result.error.code).toBe('map_create_failed');
+        });
+    });
+
+    describe('listMaps', () => {
+        it('should list all maps', async () => {
+            const mockMaps = [
+                {
+                    id: 1,
+                    name: 'Test Map 1',
+                    width: 10,
+                    height: 10,
+                    obstacles: [],
+                    waypoints: [],
+                    get: () => ({
+                        id: 1,
+                        name: 'Test Map 1',
+                        width: 10,
+                        height: 10,
+                        obstacles: [],
+                        waypoints: [],
+                    }),
+                },
+                {
+                    id: 2,
+                    name: 'Test Map 2',
+                    width: 20,
+                    height: 20,
+                    obstacles: [],
+                    waypoints: [],
+                    get: () => ({
+                        id: 2,
+                        name: 'Test Map 2',
+                        width: 20,
+                        height: 20,
+                        obstacles: [],
+                        waypoints: [],
+                    }),
+                },
+            ];
+
+            mockMapsRepository.findAll.mockResolvedValue(mockMaps);
+
+            const result = await listMaps();
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(2);
+            expect(result.data[0].id).toBe(1);
+            expect(result.data[1].id).toBe(2);
+            expect(mockMapsRepository.findAll).toHaveBeenCalled();
+        });
+
+        it('should handle errors during listing', async () => {
+            mockMapsRepository.findAll.mockRejectedValue(new Error('DB Error'));
+
+            const result = await listMaps();
+
+            expect(result.status).toBe(500);
+            expect(result.error.code).toBe('map_list_failed');
         });
     });
 

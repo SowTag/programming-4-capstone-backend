@@ -11,6 +11,7 @@ const mockWaypointsRepository = {
     findByPk: jest.fn(),
     update: jest.fn(),
     destroy: jest.fn(),
+    findAll: jest.fn(),
 };
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
@@ -22,8 +23,13 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/waypoint-service.js');
-const { createWaypoint, getWaypointById, updateWaypoint, deleteWaypoint } =
-    service;
+const {
+    createWaypoint,
+    getWaypointById,
+    listWaypoints,
+    updateWaypoint,
+    deleteWaypoint,
+} = service;
 
 describe('Waypoint service CRUD operations', () => {
     beforeEach(() => {
@@ -71,6 +77,81 @@ describe('Waypoint service CRUD operations', () => {
 
             expect(result.status).toBe(404);
             expect(result.error.code).toBe('map_not_found');
+        });
+    });
+
+    describe('listWaypoints', () => {
+        it('should list all waypoints', async () => {
+            const mockWaypoints = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    x: 5,
+                    y: 5,
+                    name: 'Point A',
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        x: 5,
+                        y: 5,
+                        name: 'Point A',
+                    }),
+                },
+            ];
+
+            mockWaypointsRepository.findAll.mockResolvedValue(mockWaypoints);
+
+            const result = await listWaypoints();
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockWaypointsRepository.findAll).toHaveBeenCalledWith({
+                where: {},
+            });
+        });
+
+        it('should list waypoints by mapId', async () => {
+            const mockWaypoints = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    x: 5,
+                    y: 5,
+                    name: 'Point A',
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        x: 5,
+                        y: 5,
+                        name: 'Point A',
+                    }),
+                },
+            ];
+
+            mockWaypointsRepository.findAll.mockResolvedValue(mockWaypoints);
+
+            const result = await listWaypoints(1);
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockWaypointsRepository.findAll).toHaveBeenCalledWith({
+                where: { map_id: 1 },
+            });
+        });
+
+        it('should handle errors during listing', async () => {
+            mockWaypointsRepository.findAll.mockRejectedValue(
+                new Error('DB Error'),
+            );
+
+            const result = await listWaypoints();
+
+            expect(result.status).toBe(500);
+            expect(result.error.code).toBe('waypoint_list_failed');
         });
     });
 

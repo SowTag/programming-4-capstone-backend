@@ -11,6 +11,7 @@ const mockObstaclesRepository = {
     findByPk: jest.fn(),
     update: jest.fn(),
     destroy: jest.fn(),
+    findAll: jest.fn(),
 };
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
@@ -22,8 +23,13 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/obstacle-service.js');
-const { createObstacle, getObstacleById, updateObstacle, deleteObstacle } =
-    service;
+const {
+    createObstacle,
+    getObstacleById,
+    listObstacles,
+    updateObstacle,
+    deleteObstacle,
+} = service;
 
 describe('Obstacle service CRUD operations', () => {
     beforeEach(() => {
@@ -71,6 +77,81 @@ describe('Obstacle service CRUD operations', () => {
 
             expect(result.status).toBe(404);
             expect(result.error.code).toBe('map_not_found');
+        });
+    });
+
+    describe('listObstacles', () => {
+        it('should list all obstacles', async () => {
+            const mockObstacles = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    x: 5,
+                    y: 5,
+                    size: 1,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        x: 5,
+                        y: 5,
+                        size: 1,
+                    }),
+                },
+            ];
+
+            mockObstaclesRepository.findAll.mockResolvedValue(mockObstacles);
+
+            const result = await listObstacles();
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockObstaclesRepository.findAll).toHaveBeenCalledWith({
+                where: {},
+            });
+        });
+
+        it('should list obstacles by mapId', async () => {
+            const mockObstacles = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    x: 5,
+                    y: 5,
+                    size: 1,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        x: 5,
+                        y: 5,
+                        size: 1,
+                    }),
+                },
+            ];
+
+            mockObstaclesRepository.findAll.mockResolvedValue(mockObstacles);
+
+            const result = await listObstacles(1);
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockObstaclesRepository.findAll).toHaveBeenCalledWith({
+                where: { map_id: 1 },
+            });
+        });
+
+        it('should handle errors during listing', async () => {
+            mockObstaclesRepository.findAll.mockRejectedValue(
+                new Error('DB error'),
+            );
+
+            const result = await listObstacles();
+
+            expect(result.status).toBe(500);
+            expect(result.error.code).toBe('obstacle_list_failed');
         });
     });
 

@@ -38,6 +38,11 @@ router.post(
     },
 );
 
+router.get('/', async (req, res) => {
+    const result = await service.listMaps();
+    return Result.mapToResponse(result, res);
+});
+
 router.get(
     '/:id',
     validationMiddleware(null, MapIDParamSchema),

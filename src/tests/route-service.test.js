@@ -10,6 +10,7 @@ const mockRoutesRepository = {
     create: jest.fn(),
     findByPk: jest.fn(),
     destroy: jest.fn(),
+    findAll: jest.fn(),
 };
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
@@ -21,7 +22,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const service = await import('../service/route-service.js');
-const { createRoute, getRouteById, deleteRoute } = service;
+const { createRoute, getRouteById, listRoutes, deleteRoute } = service;
 
 describe('Route service CRUD operations', () => {
     beforeEach(() => {
@@ -74,6 +75,89 @@ describe('Route service CRUD operations', () => {
             const result = await createRoute({ mapId: 999 });
             expect(result.status).toBe(404);
             expect(result.error.code).toBe('map_not_found');
+        });
+    });
+
+    describe('listRoutes', () => {
+        it('should list all routes', async () => {
+            const mockRoutes = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    distance: 10,
+                    startX: 0,
+                    startY: 0,
+                    endX: 5,
+                    endY: 5,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        distance: 10,
+                        startX: 0,
+                        startY: 0,
+                        endX: 5,
+                        endY: 5,
+                    }),
+                },
+            ];
+
+            mockRoutesRepository.findAll.mockResolvedValue(mockRoutes);
+
+            const result = await listRoutes();
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockRoutesRepository.findAll).toHaveBeenCalledWith({
+                where: {},
+            });
+        });
+
+        it('should list routes by mapId', async () => {
+            const mockRoutes = [
+                {
+                    id: 1,
+                    map_id: 1,
+                    distance: 10,
+                    startX: 0,
+                    startY: 0,
+                    endX: 5,
+                    endY: 5,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                    get: () => ({
+                        id: 1,
+                        map_id: 1,
+                        distance: 10,
+                        startX: 0,
+                        startY: 0,
+                        endX: 5,
+                        endY: 5,
+                    }),
+                },
+            ];
+
+            mockRoutesRepository.findAll.mockResolvedValue(mockRoutes);
+
+            const result = await listRoutes(1);
+
+            expect(result.status).toBe(200);
+            expect(result.data).toHaveLength(1);
+            expect(mockRoutesRepository.findAll).toHaveBeenCalledWith({
+                where: { map_id: 1 },
+            });
+        });
+
+        it('should handle errors during listing', async () => {
+            mockRoutesRepository.findAll.mockRejectedValue(
+                new Error('DB error'),
+            );
+
+            const result = await listRoutes();
+
+            expect(result.status).toBe(500);
+            expect(result.error.code).toBe('route_list_failed');
         });
     });
 

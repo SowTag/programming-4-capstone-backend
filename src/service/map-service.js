@@ -33,6 +33,12 @@ const toMapDto = map => {
             y: obstacle.y,
             size: obstacle.size,
         })),
+        waypoints: (plainMap.waypoints || []).map(waypoint => ({
+            id: waypoint.id,
+            x: waypoint.x,
+            y: waypoint.y,
+            name: waypoint.name,
+        })),
         createdAt: plainMap.createdAt,
         updatedAt: plainMap.updatedAt,
     };
@@ -59,7 +65,7 @@ export async function createMap(createMapRequest) {
         }
 
         const created = await MapsRepository.findByPk(map.id, {
-            include: [ObstaclesRepository],
+            include: [ObstaclesRepository, WaypointsRepository],
         });
 
         return Result.ok(toMapDto(created), 201);
@@ -69,10 +75,23 @@ export async function createMap(createMapRequest) {
     }
 }
 
+
+export async function listMaps() {
+    try {
+        const maps = await MapsRepository.findAll({
+            include: [ObstaclesRepository, WaypointsRepository],
+        });
+        return Result.ok(maps.map(toMapDto));
+    } catch (err) {
+        debug('Failed to list maps', err.message, err.stack?.split('\n'));
+        return Result.fail(500, 'map_list_failed', 'Failed to list maps');
+    }
+}
+
 export async function getMapById(id) {
     try {
         const map = await MapsRepository.findByPk(id, {
-            include: [ObstaclesRepository],
+            include: [ObstaclesRepository, WaypointsRepository],
         });
         if (!map) {
             return Result.fail(404, 'map_not_found', 'Map not found');
@@ -113,7 +132,7 @@ export async function updateMap(id, map) {
         }
 
         const updated = await MapsRepository.findByPk(id, {
-            include: [ObstaclesRepository],
+            include: [ObstaclesRepository, WaypointsRepository],
         });
 
         return Result.ok(toMapDto(updated));
@@ -144,6 +163,7 @@ export async function deleteMap(id) {
 export default {
     createMap,
     getMapById,
+    listMaps,
     updateMap,
     deleteMap,
 };
