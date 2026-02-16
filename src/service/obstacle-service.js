@@ -3,34 +3,15 @@ import {
     MapsRepository,
     ObstaclesRepository,
 } from '../repository/main-repository.js';
-import debugLib from 'debug';
+import { toObstacleDto } from '../mappers/obstacle-mapper.js';
+import { makeDeletable, makeReadable } from './crud-operations.js';
 
-const debug = debugLib('app:obstacle-service');
+/* eslint-disable sort-keys */
+const readable = makeReadable(ObstaclesRepository, toObstacleDto, 'obstacle');
 
-/* eslint-disable sort-keys, camelcase, id-length */
-const toObstacleDto = obstacle => {
-    if (!obstacle) {
-        return null;
-    }
+const deletable = makeDeletable(ObstaclesRepository, 'obstacle');
 
-    const plainObstacle = obstacle.get
-        ? obstacle.get({ plain: true })
-        : obstacle;
-
-    return {
-        id: plainObstacle.id,
-        mapId: plainObstacle.map_id,
-        position: {
-            x: plainObstacle.x,
-            y: plainObstacle.y,
-        },
-        size: plainObstacle.size,
-        createdAt: plainObstacle.createdAt,
-        updatedAt: plainObstacle.updatedAt,
-    };
-};
-
-export async function createObstacle(createObstacleRequest) {
+const createObstacle = async createObstacleRequest => {
     try {
         const map = await MapsRepository.findByPk(createObstacleRequest.mapId);
         if (!map) {
@@ -45,35 +26,26 @@ export async function createObstacle(createObstacleRequest) {
         });
 
         return Result.ok(toObstacleDto(obstacle), 201);
-    } catch (err) {
-        debug('Failed to create obstacle', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(
             500,
             'obstacle_create_failed',
             'Failed to create obstacle',
         );
     }
-}
+};
 
-export async function getObstacleById(id) {
-    try {
-        const obstacle = await ObstaclesRepository.findByPk(id);
-        if (!obstacle) {
-            return Result.fail(404, 'obstacle_not_found', 'Obstacle not found');
-        }
-        return Result.ok(toObstacleDto(obstacle));
-    } catch (err) {
-        debug('Failed to fetch obstacle', err.message, err.stack?.split('\n'));
-        return Result.fail(
-            500,
-            'obstacle_fetch_failed',
-            'Failed to fetch obstacle',
-        );
+const listObstacles = async mapId => {
+    const where = {};
+    if (mapId) {
+        where.map_id = mapId;
     }
-}
+    return readable.listAll(where);
+};
 
-// eslint-disable-next-line max-statements
-export async function updateObstacle(id, obstacle) {
+const getObstacleById = readable.getById;
+
+const updateObstacle = async (id, obstacle) => {
     try {
         const existing = await ObstaclesRepository.findByPk(id);
         if (!existing) {
@@ -93,39 +65,30 @@ export async function updateObstacle(id, obstacle) {
         });
 
         return Result.ok(toObstacleDto(existing));
-    } catch (err) {
-        debug('Failed to update obstacle', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(
             500,
             'obstacle_update_failed',
             'Failed to update obstacle',
         );
     }
-}
+};
 
-export async function deleteObstacle(id) {
-    try {
-        const existing = await ObstaclesRepository.findByPk(id);
-        if (!existing) {
-            return Result.fail(404, 'obstacle_not_found', 'Obstacle not found');
-        }
-
-        await ObstaclesRepository.destroy({ where: { id } });
-
-        return Result.ok(null, 204);
-    } catch (err) {
-        debug('Failed to delete obstacle', err.message, err.stack?.split('\n'));
-        return Result.fail(
-            500,
-            'obstacle_delete_failed',
-            'Failed to delete obstacle',
-        );
-    }
-}
+const deleteObstacle = deletable.remove;
+/* eslint-enable sort-keys */
 
 export default {
     createObstacle,
     deleteObstacle,
     getObstacleById,
+    listObstacles,
+    updateObstacle,
+};
+
+export {
+    createObstacle,
+    deleteObstacle,
+    getObstacleById,
+    listObstacles,
     updateObstacle,
 };

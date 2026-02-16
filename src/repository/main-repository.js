@@ -4,8 +4,8 @@ import debugLib from 'debug';
 const debug = debugLib('app:main-repository');
 const sequelize = new Sequelize('sqlite://pathfinder.db');
 
-/* eslint-disable sort-keys, id-length */
-export const MapsRepository = sequelize.define('maps', {
+/* eslint-disable sort-keys */
+const MapsRepository = sequelize.define('maps', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -16,7 +16,7 @@ export const MapsRepository = sequelize.define('maps', {
     height: DataTypes.INTEGER,
 });
 
-export const ObstaclesRepository = sequelize.define('obstacles', {
+const ObstaclesRepository = sequelize.define('obstacles', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -27,7 +27,7 @@ export const ObstaclesRepository = sequelize.define('obstacles', {
     size: DataTypes.INTEGER,
 });
 
-export const WaypointsRepository = sequelize.define('waypoints', {
+const WaypointsRepository = sequelize.define('waypoints', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -38,7 +38,7 @@ export const WaypointsRepository = sequelize.define('waypoints', {
     name: DataTypes.STRING,
 });
 
-export const RoutesRepository = sequelize.define('routes', {
+const RoutesRepository = sequelize.define('routes', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -52,7 +52,7 @@ export const RoutesRepository = sequelize.define('routes', {
     path: DataTypes.JSON,
 });
 
-export const UsersRepository = sequelize.define('users', {
+const UsersRepository = sequelize.define('users', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
@@ -61,6 +61,7 @@ export const UsersRepository = sequelize.define('users', {
     username: DataTypes.STRING,
     email: DataTypes.STRING,
 });
+/* eslint-enable sort-keys */
 
 MapsRepository.hasMany(ObstaclesRepository, {
     foreignKey: 'map_id',
@@ -81,3 +82,11 @@ await ObstaclesRepository.sync({ alter: true });
 await UsersRepository.sync({ alter: true });
 await WaypointsRepository.sync({ alter: true });
 debug('sync finished');
+
+export {
+    MapsRepository,
+    ObstaclesRepository,
+    WaypointsRepository,
+    RoutesRepository,
+    UsersRepository,
+};

@@ -6,16 +6,48 @@ import json from '@eslint/json';
 import prettierPlugin from 'eslint-plugin-prettier';
 
 const customRules = {
+    camelcase: [
+        'error',
+        {
+            allow: [
+                'map_id',
+                'map_data',
+                'start_point',
+                'destination_point',
+                'optimal_path',
+                'stopping_points',
+                'optimized_path',
+                'user_preferences',
+            ],
+        },
+    ],
     'func-names': 'off',
     'func-style': 'off',
+    'id-length': ['error', { exceptions: ['x', 'y', 'i', 'p', 'a', 'b', 'f'] }],
+    'max-lines': 'off',
+    'max-lines-per-function': 'off',
+    'max-params': ['error', { max: 4 }],
+    'max-statements': 'off',
     'new-cap': 'off',
     'no-console': 'off',
+    'no-continue': 'off',
     'no-magic-numbers': 'off',
+    'no-plusplus': 'off',
     'no-ternary': 'off',
+    'no-unused-vars': [
+        'error',
+        {
+            argsIgnorePattern: '^_',
+            caughtErrorsIgnorePattern: '^_',
+            varsIgnorePattern: '^_',
+        },
+    ],
     'no-var': 'error',
     'no-warning-comments': 'off',
     'one-var': 'off',
     'prettier/prettier': 'error',
+    'require-await': 'off',
+    'sort-imports': ['error', { ignoreDeclarationSort: true }],
 };
 
 export default defineConfig([

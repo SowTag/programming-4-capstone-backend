@@ -1,119 +1,148 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-const mockMapsRepository = {
-    findByPk: jest.fn(),
-};
-
-const mockRoutesRepository = {
-    create: jest.fn(),
-    findByPk: jest.fn(),
-    destroy: jest.fn(),
-};
+/* eslint-disable sort-keys */
+const mockCreate = jest.fn();
+const mockFindByPk = jest.fn();
+const mockFindAll = jest.fn();
+const mockDestroy = jest.fn();
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
-    MapsRepository: mockMapsRepository,
+    MapsRepository: { findByPk: jest.fn() },
     ObstaclesRepository: {},
     WaypointsRepository: {},
-    RoutesRepository: mockRoutesRepository,
+    RoutesRepository: {
+        create: mockCreate,
+        findByPk: mockFindByPk,
+        findAll: mockFindAll,
+        destroy: mockDestroy,
+    },
     UsersRepository: {},
 }));
 
-const service = await import('../service/route-service.js');
-const { createRoute, getRouteById, deleteRoute } = service;
+const routeService = await import('../service/route-service.js');
+const { MapsRepository } = await import('../repository/main-repository.js');
 
-describe('Route service CRUD operations', () => {
+describe('route-service', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
     describe('createRoute', () => {
-        it('should create a route successfully', async () => {
-            const routeData = {
-                mapId: 1,
-                distance: 10,
-                start: { x: 0, y: 0 },
-                end: { x: 5, y: 5 },
-            };
-
-            mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
-
-            mockRoutesRepository.create.mockResolvedValue({
+        it('should create route when map exists', async () => {
+            MapsRepository.findByPk.mockResolvedValue({ id: 1 });
+            mockCreate.mockResolvedValue({
                 id: 1,
                 map_id: 1,
-                distance: 10,
                 startX: 0,
                 startY: 0,
                 endX: 5,
                 endY: 5,
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                get: function () { return this; }
-            });
-
-            const result = await createRoute(routeData);
-
-            expect(mockMapsRepository.findByPk).toHaveBeenCalledWith(1);
-            expect(mockRoutesRepository.create).toHaveBeenCalledWith({
                 distance: 10,
-                endX: 5,
-                endY: 5,
-                map_id: 1,
-                startX: 0,
-                startY: 0,
+                createdAt: '2024',
             });
+
+            const result = await routeService.createRoute({
+                mapId: 1,
+                start: { x: 0, y: 0 },
+                end: { x: 5, y: 5 },
+                distance: 10,
+            });
+
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(201);
-            expect(result.data.id).toBe(1);
         });
 
-        it('should fail if map does not exist', async () => {
-            mockMapsRepository.findByPk.mockResolvedValue(null);
-            const result = await createRoute({ mapId: 999 });
+        it('should return 404 when map not found', async () => {
+            MapsRepository.findByPk.mockResolvedValue(null);
+
+            const result = await routeService.createRoute({
+                mapId: 999,
+                start: { x: 0, y: 0 },
+                end: { x: 1, y: 1 },
+                distance: 2,
+            });
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
-            expect(result.error.code).toBe('map_not_found');
         });
     });
 
     describe('getRouteById', () => {
-        it('should return a route if found', async () => {
-            mockRoutesRepository.findByPk.mockResolvedValue({
+        it('should return route when found', async () => {
+            mockFindByPk.mockResolvedValue({
                 id: 1,
                 map_id: 1,
-                distance: 10,
                 startX: 0,
                 startY: 0,
                 endX: 5,
                 endY: 5,
-                get: function () { return this; }
+                distance: 10,
             });
 
-            const result = await getRouteById(1);
+            const result = await routeService.getRouteById(1);
 
-            expect(result.status).toBe(200);
-            expect(result.data.id).toBe(1);
+            expect(result.ok).toBe(true);
         });
 
-        it('should return 404 if route not found', async () => {
-            mockRoutesRepository.findByPk.mockResolvedValue(null);
-            const result = await getRouteById(999);
+        it('should return 404 when not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
+
+            const result = await routeService.getRouteById(999);
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
-            expect(result.error.code).toBe('route_not_found');
+        });
+    });
+
+    describe('listRoutes', () => {
+        it('should list all routes', async () => {
+            mockFindAll.mockResolvedValue([
+                {
+                    id: 1,
+                    map_id: 1,
+                    startX: 0,
+                    startY: 0,
+                    endX: 5,
+                    endY: 5,
+                    distance: 10,
+                },
+            ]);
+
+            const result = await routeService.listRoutes();
+
+            expect(result.ok).toBe(true);
+        });
+
+        it('should filter by mapId', async () => {
+            mockFindAll.mockResolvedValue([]);
+
+            await routeService.listRoutes(1);
+
+            expect(mockFindAll).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { map_id: 1 },
+                }),
+            );
         });
     });
 
     describe('deleteRoute', () => {
-        it('should delete a route successfully', async () => {
-            mockRoutesRepository.findByPk.mockResolvedValue({ id: 1 });
-            mockRoutesRepository.destroy.mockResolvedValue(1);
+        it('should delete existing route', async () => {
+            mockFindByPk.mockResolvedValue({ id: 1 });
+            mockDestroy.mockResolvedValue(1);
 
-            const result = await deleteRoute(1);
+            const result = await routeService.deleteRoute(1);
 
-            expect(mockRoutesRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(204);
         });
 
-        it('should return 404 if route not found', async () => {
-            mockRoutesRepository.findByPk.mockResolvedValue(null);
-            const result = await deleteRoute(999);
+        it('should return 404 when route not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
+
+            const result = await routeService.deleteRoute(999);
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
     });

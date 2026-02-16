@@ -1,7 +1,18 @@
-export default function (err, req, res) {
-    res.locals.message = err?.message || null;
-    res.locals.error = req.app.get('env') === 'development' ? err : {};
+export default function errorMiddleware(err, req, res, next) {
+    if (res.headersSent) {
+        return next(err);
+    }
 
-    res.status(err.status || 500);
-    res.render('error');
+    const status = err.status || 500;
+    const message =
+        req.app.get('env') === 'development'
+            ? err.message
+            : 'Internal server error';
+
+    return res.status(status).json({
+        error: {
+            code: 'server_error',
+            message,
+        },
+    });
 }

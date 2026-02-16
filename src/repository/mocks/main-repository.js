@@ -2,11 +2,11 @@ import { jest } from '@jest/globals';
 
 export const MapsRepository = {
     create: jest.fn(),
-    findByPk: jest.fn(),
-    update: jest.fn(),
     destroy: jest.fn(),
+    findByPk: jest.fn(),
     hasMany: jest.fn(),
     sync: jest.fn(),
+    update: jest.fn(),
 };
 
 export const ObstaclesRepository = {

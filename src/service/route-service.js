@@ -3,37 +3,13 @@ import {
     MapsRepository,
     RoutesRepository,
 } from '../repository/main-repository.js';
-import debugLib from 'debug';
+import { toRouteDto } from '../mappers/route-mapper.js';
+import { makeDeletable, makeReadable } from './crud-operations.js';
 
-const debug = debugLib('app:route-service');
+const readable = makeReadable(RoutesRepository, toRouteDto, 'route');
+const deletable = makeDeletable(RoutesRepository, 'route');
 
-/* eslint-disable sort-keys, camelcase, id-length */
-const toRouteDto = route => {
-    if (!route) {
-        return null;
-    }
-
-    const plainRoute = route.get ? route.get({ plain: true }) : route;
-
-    return {
-        id: plainRoute.id,
-        mapId: plainRoute.map_id,
-        start: {
-            x: plainRoute.startX,
-            y: plainRoute.startY,
-        },
-        end: {
-            x: plainRoute.endX,
-            y: plainRoute.endY,
-        },
-        distance: plainRoute.distance,
-        createdAt: plainRoute.createdAt,
-        updatedAt: plainRoute.updatedAt,
-    };
-};
-/* eslint-enable sort-keys, id-length */
-
-export async function createRoute(createRouteRequest) {
+const createRoute = async createRouteRequest => {
     try {
         const map = await MapsRepository.findByPk(createRouteRequest.mapId);
         if (!map) {
@@ -50,51 +26,32 @@ export async function createRoute(createRouteRequest) {
         });
 
         return Result.ok(toRouteDto(route), 201);
-    } catch (err) {
-        debug('Failed to create route', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(
             500,
             'route_create_failed',
             'Failed to create route',
         );
     }
-}
+};
 
-export async function getRouteById(id) {
-    try {
-        const route = await RoutesRepository.findByPk(id);
-        if (!route) {
-            return Result.fail(404, 'route_not_found', 'Route not found');
-        }
-        return Result.ok(toRouteDto(route));
-    } catch (err) {
-        debug('Failed to fetch route', err.message, err.stack?.split('\n'));
-        return Result.fail(500, 'route_fetch_failed', 'Failed to fetch route');
+const listRoutes = async mapId => {
+    const where = {};
+    if (mapId) {
+        where.map_id = mapId;
     }
-}
+    return readable.listAll(where);
+};
 
-export async function deleteRoute(id) {
-    try {
-        const existing = await RoutesRepository.findByPk(id);
-        if (!existing) {
-            return Result.fail(404, 'route_not_found', 'Route not found');
-        }
+const getRouteById = readable.getById;
 
-        await RoutesRepository.destroy({ where: { id } });
-
-        return Result.ok(null, 204);
-    } catch (err) {
-        debug('Failed to delete route', err.message, err.stack?.split('\n'));
-        return Result.fail(
-            500,
-            'route_delete_failed',
-            'Failed to delete route',
-        );
-    }
-}
+const deleteRoute = deletable.remove;
 
 export default {
     createRoute,
     deleteRoute,
     getRouteById,
+    listRoutes,
 };
+
+export { createRoute, deleteRoute, getRouteById, listRoutes };

@@ -1,5 +1,4 @@
-/* eslint-disable max-params, sort-keys */
-// Sort keys and max-params ignored to make the result API friendlier
+/* eslint-disable sort-keys */
 const ok = (data, status = 200) => ({ ok: true, status, data });
 const fail = (status, code, message, details = null) => ({
     error: { code, details, message },
@@ -7,7 +6,39 @@ const fail = (status, code, message, details = null) => ({
     status,
 });
 
-function mapToResponse(result, response) {
+const map = (result, fn) =>
+    result.ok ? ok(fn(result.data), result.status) : result;
+
+const flatMap = (result, fn) => (result.ok ? fn(result.data) : result);
+
+const tryCatch = (fn, errorMapper) => {
+    try {
+        return ok(fn());
+    } catch (err) {
+        const { code, message, status } = errorMapper(err);
+        return fail(
+            status || 500,
+            code || 'unexpected_error',
+            message || err.message,
+        );
+    }
+};
+
+const fromPromise = async (promise, errorMapper) => {
+    try {
+        const data = await promise;
+        return ok(data);
+    } catch (err) {
+        const { code, message, status } = errorMapper(err);
+        return fail(
+            status || 500,
+            code || 'unexpected_error',
+            message || err.message,
+        );
+    }
+};
+
+const mapToResponse = (result, response) => {
     if (!result || typeof result !== 'object') {
         return response.status(500).json({
             error: {
@@ -30,6 +61,6 @@ function mapToResponse(result, response) {
         message: 'Unknown error',
     };
     return response.status(status).json({ error });
-}
+};
 
-export { ok, fail, mapToResponse };
+export { ok, fail, map, flatMap, tryCatch, fromPromise, mapToResponse };
