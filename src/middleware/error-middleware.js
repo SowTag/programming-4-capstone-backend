@@ -1,14 +1,18 @@
-// eslint-disable-next-line consistent-return,max-params
-export default function (err, req, res, next) {
+export default function errorMiddleware(err, req, res, next) {
     if (res.headersSent) {
         return next(err);
     }
 
-    if (res.locals) {
-        res.locals.message = err?.message || null;
-        res.locals.error = req.app.get('env') === 'development' ? err : {};
-    }
+    const status = err.status || 500;
+    const message =
+        req.app.get('env') === 'development'
+            ? err.message
+            : 'Internal server error';
 
-    res.status(err.status || 500);
-    res.render('error');
+    return res.status(status).json({
+        error: {
+            code: 'server_error',
+            message,
+        },
+    });
 }

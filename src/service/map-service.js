@@ -4,48 +4,23 @@ import {
     ObstaclesRepository,
     WaypointsRepository,
 } from '../repository/main-repository.js';
-import debugLib from 'debug';
+import { toMapDto } from '../mappers/map-mapper.js';
+import { makeCrudService } from './crud-operations.js';
 
-const debug = debugLib('app:map-service');
+/* eslint-disable sort-keys */
+const baseCrud = makeCrudService({
+    repository: MapsRepository,
+    toDto: toMapDto,
+    entityName: 'map',
+    toDbRecord: data => ({
+        name: data.name,
+        width: data.dimensions.width,
+        height: data.dimensions.height,
+    }),
+    includes: [ObstaclesRepository, WaypointsRepository],
+});
 
-// Sort keys ignored to match lab DTO schema
-// Camelcase ignored due to DB naming conventions (snake_case)
-// ID length ignored to match lab DTO schema, where x and y are too short for ESLint rules
-/* eslint-disable sort-keys, camelcase, id-length */
-
-const toMapDto = map => {
-    if (!map) {
-        return null;
-    }
-
-    const plainMap = map.get ? map.get({ plain: true }) : map;
-
-    return {
-        id: plainMap.id,
-        name: plainMap.name,
-        dimensions: {
-            width: plainMap.width,
-            height: plainMap.height,
-        },
-        obstacles: (plainMap.obstacles || []).map(obstacle => ({
-            id: obstacle.id,
-            x: obstacle.x,
-            y: obstacle.y,
-            size: obstacle.size,
-        })),
-        waypoints: (plainMap.waypoints || []).map(waypoint => ({
-            id: waypoint.id,
-            x: waypoint.x,
-            y: waypoint.y,
-            name: waypoint.name,
-        })),
-        createdAt: plainMap.createdAt,
-        updatedAt: plainMap.updatedAt,
-    };
-};
-
-export async function createMap(createMapRequest) {
-    // TODO: Maybe a bounds check for obstacles so they're not outside map size? (also in @updateMap)
+const createMap = async createMapRequest => {
     try {
         const map = await MapsRepository.create({
             name: createMapRequest.name,
@@ -69,43 +44,16 @@ export async function createMap(createMapRequest) {
         });
 
         return Result.ok(toMapDto(created), 201);
-    } catch (err) {
-        debug('Failed to create map', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(500, 'map_create_failed', 'Failed to create map');
     }
-}
+};
 
+const listMaps = baseCrud.listAll;
 
-export async function listMaps() {
-    try {
-        const maps = await MapsRepository.findAll({
-            include: [ObstaclesRepository, WaypointsRepository],
-        });
-        return Result.ok(maps.map(toMapDto));
-    } catch (err) {
-        debug('Failed to list maps', err.message, err.stack?.split('\n'));
-        return Result.fail(500, 'map_list_failed', 'Failed to list maps');
-    }
-}
+const getMapById = baseCrud.getById;
 
-export async function getMapById(id) {
-    try {
-        const map = await MapsRepository.findByPk(id, {
-            include: [ObstaclesRepository, WaypointsRepository],
-        });
-        if (!map) {
-            return Result.fail(404, 'map_not_found', 'Map not found');
-        }
-        return Result.ok(toMapDto(map));
-    } catch (err) {
-        debug('Failed to fetch map', err.message, err.stack?.split('\n'));
-        return Result.fail(500, 'map_fetch_failed', 'Failed to fetch map');
-    }
-}
-
-// Not much I can do here without sacrificing readability
-
-export async function updateMap(id, map) {
+const updateMap = async (id, map) => {
     try {
         const existing = await MapsRepository.findByPk(id);
         if (!existing) {
@@ -136,13 +84,12 @@ export async function updateMap(id, map) {
         });
 
         return Result.ok(toMapDto(updated));
-    } catch (err) {
-        debug('Failed to update map', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(500, 'map_update_failed', 'Failed to update map');
     }
-}
+};
 
-export async function deleteMap(id) {
+const deleteMap = async id => {
     try {
         const existing = await MapsRepository.findByPk(id);
         if (!existing) {
@@ -154,16 +101,18 @@ export async function deleteMap(id) {
         await MapsRepository.destroy({ where: { id } });
 
         return Result.ok(null, 204);
-    } catch (err) {
-        debug('Failed to delete map', err.message, err.stack?.split('\n'));
+    } catch (_err) {
         return Result.fail(500, 'map_delete_failed', 'Failed to delete map');
     }
-}
+};
+/* eslint-enable sort-keys */
 
 export default {
     createMap,
+    deleteMap,
     getMapById,
     listMaps,
     updateMap,
-    deleteMap,
 };
+
+export { createMap, deleteMap, getMapById, listMaps, updateMap };

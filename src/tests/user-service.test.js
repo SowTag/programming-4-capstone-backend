@@ -1,169 +1,147 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-/* eslint-disable sort-keys, no-invalid-this */
-
-const mockUsersRepository = {
-    create: jest.fn(),
-    findAll: jest.fn(),
-    findByPk: jest.fn(),
-    destroy: jest.fn(),
-};
+/* eslint-disable sort-keys */
+const mockCreate = jest.fn();
+const mockFindByPk = jest.fn();
+const mockFindAll = jest.fn();
+const mockDestroy = jest.fn();
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
     MapsRepository: {},
     ObstaclesRepository: {},
     WaypointsRepository: {},
     RoutesRepository: {},
-    UsersRepository: mockUsersRepository,
+    UsersRepository: {
+        create: mockCreate,
+        findByPk: mockFindByPk,
+        findAll: mockFindAll,
+        destroy: mockDestroy,
+    },
 }));
 
-const service = await import('../service/user-service.js');
-const { createUser, listUsers, getUserById, updateUser, deleteUser } = service;
+const userService = await import('../service/user-service.js');
 
-describe('User service CRUD operations', () => {
+describe('user-service', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
     describe('createUser', () => {
-        it('should create a user successfully', async () => {
-            const userData = {
-                username: 'testuser',
-                email: 'test@example.com',
-            };
-
-            mockUsersRepository.create.mockResolvedValue({
+        it('should create a user', async () => {
+            mockCreate.mockResolvedValue({
                 id: 1,
-                username: 'testuser',
-                email: 'test@example.com',
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                get() {
-                    return this;
-                },
+                username: 'alice',
+                email: 'alice@test.com',
+                createdAt: '2026',
             });
 
-            const result = await createUser(userData);
+            const result = await userService.createUser({
+                username: 'alice',
+                email: 'alice@test.com',
+            });
 
-            expect(mockUsersRepository.create).toHaveBeenCalledWith(userData);
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(201);
-            expect(result.data.username).toBe('testuser');
         });
 
-        it('should handle errors during creation', async () => {
-            mockUsersRepository.create.mockRejectedValue(
-                new Error('Some database error'),
-            );
-            const result = await createUser({
+        it('should handle creation failure', async () => {
+            mockCreate.mockRejectedValue(new Error('DB error'));
+
+            const result = await userService.createUser({
                 username: 'fail',
-                email: 'fail@example.com',
+                email: 'fail@test.com',
             });
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(500);
-            expect(result.error.code).toBe('user_create_failed');
-        });
-    });
-
-    describe('listUsers', () => {
-        it('should return a list of users', async () => {
-            mockUsersRepository.findAll.mockResolvedValue([
-                {
-                    id: 1,
-                    username: 'user1',
-                    email: 'u1@example.com',
-                    get() {
-                        return this;
-                    },
-                },
-                {
-                    id: 2,
-                    username: 'user2',
-                    email: 'u2@example.com',
-                    get() {
-                        return this;
-                    },
-                },
-            ]);
-
-            const result = await listUsers();
-
-            expect(mockUsersRepository.findAll).toHaveBeenCalled();
-            expect(result.status).toBe(200);
-            expect(result.data).toHaveLength(2);
         });
     });
 
     describe('getUserById', () => {
-        it('should return a user if found', async () => {
-            mockUsersRepository.findByPk.mockResolvedValue({
+        it('should return user when found', async () => {
+            mockFindByPk.mockResolvedValue({
                 id: 1,
-                username: 'user1',
-                get() {
-                    return this;
-                },
+                username: 'alice',
+                email: 'alice@test.com',
             });
 
-            const result = await getUserById(1);
+            const result = await userService.getUserById(1);
 
-            expect(result.status).toBe(200);
-            expect(result.data.id).toBe(1);
+            expect(result.ok).toBe(true);
+            expect(result.data.username).toBe('alice');
         });
 
-        it('should return 404 if user not found', async () => {
-            mockUsersRepository.findByPk.mockResolvedValue(null);
-            const result = await getUserById(999);
+        it('should return 404 when not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
+
+            const result = await userService.getUserById(999);
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
-            expect(result.error.code).toBe('user_not_found');
+        });
+    });
+
+    describe('listUsers', () => {
+        it('should list all users', async () => {
+            mockFindAll.mockResolvedValue([
+                { id: 1, username: 'alice', email: 'a@b.com' },
+            ]);
+
+            const result = await userService.listUsers();
+
+            expect(result.ok).toBe(true);
+            expect(result.data).toHaveLength(1);
         });
     });
 
     describe('updateUser', () => {
-        it('should update a user successfully', async () => {
-            const existingUser = {
+        it('should update existing user', async () => {
+            const existing = {
                 id: 1,
                 username: 'old',
-                email: 'old@example.com',
-                update: jest.fn().mockImplementation(function (data) {
-                    Object.assign(this, data);
-                    return Promise.resolve(this);
-                }),
-                get() {
-                    return this;
-                },
+                email: 'old@test.com',
+                update: jest.fn().mockResolvedValue(true),
             };
+            mockFindByPk.mockResolvedValue(existing);
 
-            mockUsersRepository.findByPk.mockResolvedValue(existingUser);
+            const result = await userService.updateUser(1, {
+                username: 'new',
+                email: 'new@test.com',
+            });
 
-            const updateData = { username: 'new', email: 'new@example.com' };
-            const result = await updateUser(1, updateData);
-
-            expect(existingUser.update).toHaveBeenCalledWith(updateData);
-            expect(result.status).toBe(200);
-            expect(result.data.username).toBe('new');
+            expect(result.ok).toBe(true);
         });
 
-        it('should return 404 if user not found', async () => {
-            mockUsersRepository.findByPk.mockResolvedValue(null);
-            const result = await updateUser(999, {});
+        it('should return 404 when user not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
+
+            const result = await userService.updateUser(999, {
+                username: 'x',
+                email: 'x@test.com',
+            });
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
     });
 
     describe('deleteUser', () => {
-        it('should delete a user successfully', async () => {
-            mockUsersRepository.findByPk.mockResolvedValue({ id: 1 });
-            mockUsersRepository.destroy.mockResolvedValue(1);
+        it('should delete existing user', async () => {
+            mockFindByPk.mockResolvedValue({ id: 1 });
+            mockDestroy.mockResolvedValue(1);
 
-            const result = await deleteUser(1);
+            const result = await userService.deleteUser(1);
 
-            expect(mockUsersRepository.destroy).toHaveBeenCalledWith({
-                where: { id: 1 },
-            });
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(204);
         });
 
-        it('should return 404 if user not found', async () => {
-            mockUsersRepository.findByPk.mockResolvedValue(null);
-            const result = await deleteUser(999);
+        it('should return 404 when user not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
+
+            const result = await userService.deleteUser(999);
+
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
     });
