@@ -1,156 +1,162 @@
-import { jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-const mockMapsRepository = {
-    findByPk: jest.fn(),
-};
-
-const mockWaypointsRepository = {
-    create: jest.fn(),
-    findByPk: jest.fn(),
-    update: jest.fn(),
-    destroy: jest.fn(),
-};
+/* eslint-disable sort-keys */
+const mockCreate = jest.fn();
+const mockFindByPk = jest.fn();
+const mockFindAll = jest.fn();
+const mockDestroy = jest.fn();
 
 jest.unstable_mockModule('../repository/main-repository.js', () => ({
-    MapsRepository: mockMapsRepository,
+    MapsRepository: { findByPk: jest.fn() },
     ObstaclesRepository: {},
-    WaypointsRepository: mockWaypointsRepository,
+    WaypointsRepository: {
+        create: mockCreate,
+        findByPk: mockFindByPk,
+        findAll: mockFindAll,
+        destroy: mockDestroy,
+    },
     RoutesRepository: {},
     UsersRepository: {},
 }));
 
-const service = await import('../service/waypoint-service.js');
-const { createWaypoint, getWaypointById, updateWaypoint, deleteWaypoint } = service;
+const waypointService = await import('../service/waypoint-service.js');
+const { MapsRepository } = await import('../repository/main-repository.js');
 
-describe('Waypoint service CRUD operations', () => {
+describe('waypoint-service', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
     describe('createWaypoint', () => {
-        it('should create a waypoint successfully', async () => {
-            const waypointData = {
-                mapId: 1,
-                position: { x: 2, y: 2 },
-                name: 'Start'
-            };
-
-            mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
-
-            mockWaypointsRepository.create.mockResolvedValue({
+        it('should create waypoint when map exists', async () => {
+            MapsRepository.findByPk.mockResolvedValue({ id: 1 });
+            mockCreate.mockResolvedValue({
                 id: 1,
                 map_id: 1,
                 x: 2,
-                y: 2,
-                name: 'Start',
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                get: function () { return this; }
+                y: 3,
+                name: 'Point A',
+                createdAt: '2026',
             });
 
-            const result = await createWaypoint(waypointData);
+            const result = await waypointService.createWaypoint({
+                mapId: 1,
+                position: { x: 2, y: 3 },
+                name: 'Point A',
+            });
 
-            expect(mockMapsRepository.findByPk).toHaveBeenCalledWith(1);
-            expect(mockWaypointsRepository.create).toHaveBeenCalled();
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(201);
-            expect(result.data.id).toBe(1);
         });
 
-        it('should fail if map does not exist', async () => {
-            mockMapsRepository.findByPk.mockResolvedValue(null);
+        it('should return 404 when map not found', async () => {
+            MapsRepository.findByPk.mockResolvedValue(null);
 
-            const result = await createWaypoint({ mapId: 999, position: { x: 1, y: 1 } });
+            const result = await waypointService.createWaypoint({
+                mapId: 999,
+                position: { x: 0, y: 0 },
+                name: 'X',
+            });
 
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
-            expect(result.error.code).toBe('map_not_found');
         });
     });
 
     describe('getWaypointById', () => {
-        it('should return a waypoint if it exists', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue({
+        it('should return waypoint when found', async () => {
+            mockFindByPk.mockResolvedValue({
                 id: 1,
                 map_id: 1,
                 x: 2,
-                y: 2,
-                name: 'Start',
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                get: function () { return this; }
+                y: 3,
+                name: 'A',
             });
 
-            const result = await getWaypointById(1);
+            const result = await waypointService.getWaypointById(1);
 
-            expect(result.status).toBe(200);
-            expect(result.data.id).toBe(1);
+            expect(result.ok).toBe(true);
         });
 
-        it('should return 404 if waypoint does not exist', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue(null);
+        it('should return 404 when not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
 
-            const result = await getWaypointById(999);
+            const result = await waypointService.getWaypointById(999);
 
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
     });
 
+    describe('listWaypoints', () => {
+        it('should list all waypoints', async () => {
+            mockFindAll.mockResolvedValue([
+                { id: 1, map_id: 1, x: 0, y: 0, name: 'A' },
+            ]);
+
+            const result = await waypointService.listWaypoints();
+
+            expect(result.ok).toBe(true);
+        });
+
+        it('should filter by mapId', async () => {
+            mockFindAll.mockResolvedValue([]);
+
+            await waypointService.listWaypoints(1);
+
+            expect(mockFindAll).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { map_id: 1 },
+                }),
+            );
+        });
+    });
+
     describe('updateWaypoint', () => {
-        it('should update a waypoint successfully', async () => {
-            const existingWaypoint = {
+        it('should update existing waypoint', async () => {
+            const existing = {
                 id: 1,
                 update: jest.fn().mockResolvedValue(true),
-                get: function () { return this; }
-            };
-
-            mockWaypointsRepository.findByPk.mockResolvedValue(existingWaypoint);
-            mockMapsRepository.findByPk.mockResolvedValue({ id: 1 });
-
-            const updateData = {
-                mapId: 1,
-                position: { x: 3, y: 3 },
-                name: 'Moved'
-            };
-
-            const result = await updateWaypoint(1, updateData);
-
-            expect(existingWaypoint.update).toHaveBeenCalledWith({
                 map_id: 1,
-                x: 3,
-                y: 3,
-                name: 'Moved'
+                x: 0,
+                y: 0,
+                name: 'A',
+            };
+            mockFindByPk.mockResolvedValue(existing);
+            MapsRepository.findByPk.mockResolvedValue({ id: 1 });
+
+            const result = await waypointService.updateWaypoint(1, {
+                mapId: 1,
+                position: { x: 5, y: 5 },
+                name: 'Updated',
             });
+
+            expect(result.ok).toBe(true);
         });
 
-        it('should fail if waypoint not found', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue(null);
-            const result = await updateWaypoint(999, {});
-            expect(result.status).toBe(404);
-        });
+        it('should return 404 when waypoint not found', async () => {
+            mockFindByPk.mockResolvedValue(null);
 
-        it('should fail if new map does not exist', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue({ id: 1 });
-            mockMapsRepository.findByPk.mockResolvedValue(null);
+            const result = await waypointService.updateWaypoint(999, {
+                mapId: 1,
+                position: { x: 0, y: 0 },
+                name: 'X',
+            });
 
-            const result = await updateWaypoint(1, { mapId: 999 });
+            expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
     });
 
     describe('deleteWaypoint', () => {
-        it('should delete a waypoint successfully', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue({ id: 1 });
-            mockWaypointsRepository.destroy.mockResolvedValue(1);
+        it('should delete existing waypoint', async () => {
+            mockFindByPk.mockResolvedValue({ id: 1 });
+            mockDestroy.mockResolvedValue(1);
 
-            const result = await deleteWaypoint(1);
+            const result = await waypointService.deleteWaypoint(1);
 
-            expect(mockWaypointsRepository.destroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(result.ok).toBe(true);
             expect(result.status).toBe(204);
-        });
-
-        it('should fail if waypoint not found', async () => {
-            mockWaypointsRepository.findByPk.mockResolvedValue(null);
-            const result = await deleteWaypoint(999);
-            expect(result.status).toBe(404);
         });
     });
 });

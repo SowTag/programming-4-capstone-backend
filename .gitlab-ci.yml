@@ -1,31 +1,31 @@
 stages:
-  - build
-  - publish
+    - build
+    - publish
 
 variables:
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_HOST: tcp://docker:2375
-  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://docker:2375
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 
 docker_build:
-  stage: build
-  image: docker:24.0.7
-  services:
-    - docker:24.0.7-dind
-  script:
-    - docker build -t "$IMAGE_TAG" .
-  rules:
-    - when: always
+    stage: build
+    image: docker:24.0.7
+    services:
+        - docker:24.0.7-dind
+    script:
+        - docker build -t "$IMAGE_TAG" .
+    rules:
+        - when: always
 
 docker_publish:
-  stage: publish
-  image: docker:24.0.7
-  services:
-    - docker:24.0.7-dind
-  script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker build -t "$IMAGE_TAG" -t "$CI_REGISTRY_IMAGE:latest" .
-    - docker push "$IMAGE_TAG"
-    - docker push "$CI_REGISTRY_IMAGE:latest"
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    stage: publish
+    image: docker:24.0.7
+    services:
+        - docker:24.0.7-dind
+    script:
+        - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+        - docker build -t "$IMAGE_TAG" -t "$CI_REGISTRY_IMAGE:latest" .
+        - docker push "$IMAGE_TAG"
+        - docker push "$CI_REGISTRY_IMAGE:latest"
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
