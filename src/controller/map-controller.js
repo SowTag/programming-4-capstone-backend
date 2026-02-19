@@ -1,5 +1,9 @@
 import * as Result from '../utils/result.js';
-import { CreateUpdateMapBody, MapIdParam } from '../schemas/map-schemas.js';
+import {
+    CreateUpdateMapBody,
+    MapIdParam,
+    MapIdValidationBody,
+} from '../schemas/map-schemas.js';
 import express from 'express';
 import service from '../service/map-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
@@ -19,6 +23,30 @@ router.get('/', async (req, res) => {
     const result = await service.listMaps();
     return Result.mapToResponse(result, res);
 });
+
+router.get(
+    '/validate-format',
+    validationMiddleware(MapIdValidationBody),
+    (req, res) => {
+        return res.status(200).json({
+            message: 'Map ID format is valid.',
+        });
+    },
+);
+
+router.get(
+    '/validate-existence',
+    validationMiddleware(MapIdValidationBody),
+    async (req, res) => {
+        const { mapId } = req.body;
+        try {
+            const message = await service.validateMapId(mapId);
+            return res.status(200).json({ message });
+        } catch (error) {
+            return res.status(404).json({ error: error.message });
+        }
+    },
+);
 
 router.get('/:id', validationMiddleware(null, MapIdParam), async (req, res) => {
     const result = await service.getMapById(req.params.id);
