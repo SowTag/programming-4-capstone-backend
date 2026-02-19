@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidUuid } from '../utils/uuid-validator.js';
 
 /* eslint-disable sort-keys */
 const CreateUpdateMapBody = z
@@ -20,6 +21,14 @@ const CreateUpdateMapBody = z
 const MapIdParam = z.object({
     id: z.coerce.number().int().positive(),
 });
+
+const MapIdValidationBody = z
+    .object({
+        mapId: z.string().refine(isValidUuid, {
+            message: 'Invalid format for map ID.',
+        }),
+    })
+    .strict();
 /* eslint-enable sort-keys */
 
-export { CreateUpdateMapBody, MapIdParam };
+export { CreateUpdateMapBody, MapIdParam, MapIdValidationBody };
