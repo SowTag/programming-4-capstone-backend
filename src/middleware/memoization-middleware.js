@@ -18,7 +18,7 @@ export function memoizationMiddleware(options) {
         `set up memoization middleware with ${maxItems} max items and maxAge of ${ttl} milliseconds`,
     );
 
-    const cache = createLRUCache({ max: maxItems, maxAge: ttl });
+    const cache = createLRUCache({ maxItems, ttl });
 
     const generateCacheKey = req => {
         return `${req.method}:${req.originalUrl || req.url}`;
