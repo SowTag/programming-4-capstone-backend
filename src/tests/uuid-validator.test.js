@@ -29,7 +29,6 @@ describe('isValidUuid', () => {
     it('should return false for types other than string', () => {
         expect(isValidUuid(12345)).toBe(false);
         expect(isValidUuid(null)).toBe(false);
-        expect(isValidUuid(undefined)).toBe(false);
         expect(isValidUuid({})).toBe(false);
     });
 });

@@ -1,4 +1,4 @@
-const isValidUuid = (id) => {
+const isValidUuid = id => {
     if (typeof id !== 'string') {
         return false;
     }
@@ -9,7 +9,7 @@ const isValidUuid = (id) => {
     }
 
     const lengths = [8, 4, 4, 4, 12];
-    const regex = /^[0-9a-fA-F]+$/;
+    const regex = /^[0-9a-fA-F]+$/u;
 
     const validateParts = (uuidParts, expectedLengths, index = 0) => {
         if (index === uuidParts.length) {
