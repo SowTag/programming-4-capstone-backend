@@ -94,7 +94,7 @@ const findPath = (data, algorithmFn = runAStar) => {
         }
 
         return Result.ok({
-            optimalPath: path,
+            optimal_path: path,
             calculationTimeMs,
         });
     } catch (err) {
