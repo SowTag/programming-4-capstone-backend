@@ -29,6 +29,28 @@ const MapIdValidationBody = z
         }),
     })
     .strict();
+const ValidateMapConfigBody = z
+    .object({
+        mapId: z.string().uuid(),
+        mapConfig: z.object({
+            obstacles: z.array(z.any()).optional(),
+            waypoints: z.array(z.any()).optional(),
+        }),
+    })
+    .strict();
+
+const ValidateDimensionsBody = z
+    .object({
+        width: z.number().int().min(1),
+        height: z.number().int().min(1),
+    })
+    .strict();
 /* eslint-enable sort-keys */
 
-export { CreateUpdateMapBody, MapIdParam, MapIdValidationBody };
+export {
+    CreateUpdateMapBody,
+    MapIdParam,
+    MapIdValidationBody,
+    ValidateMapConfigBody,
+    ValidateDimensionsBody,
+};

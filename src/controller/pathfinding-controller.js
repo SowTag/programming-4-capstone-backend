@@ -5,14 +5,58 @@ import {
     SaveRouteBody,
     TraverseBody,
     ValidateMapBody,
+    ValidatePathReachabilityBody,
     ValidatePointsBody,
     ValidateStopsBody,
 } from '../schemas/pathfinding-schemas.js';
+import {
+    findPathGenerator,
+    hasPathRecursive,
+} from '../utils/validation-utils.js';
 import express from 'express';
 import service from '../service/pathfinding-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 
 const router = express.Router();
+
+router.post(
+    '/validate-unobstructed',
+    validationMiddleware(ValidatePathReachabilityBody),
+    (req, res) => {
+        const { startPoint, endPoint, obstacles } = req.body;
+        const mapConfig = { height: 10000, obstacles, width: 10000 };
+        if (!hasPathRecursive(startPoint, endPoint, mapConfig)) {
+            return res.status(404).json({
+                error: 'There is no path available between the start point and the destination due to obstacles.',
+            });
+        }
+        return res.status(200).json({
+            message:
+                'At least one valid path was found between the start point and the destination.',
+        });
+    },
+);
+
+router.post(
+    '/validate-path',
+    validationMiddleware(ValidatePathReachabilityBody),
+    (req, res) => {
+        const { startPoint, endPoint, obstacles } = req.body;
+        const mapConfig = { height: 10000, obstacles, width: 10000 };
+        const generator = findPathGenerator(startPoint, endPoint, mapConfig);
+        const firstPath = generator.next();
+
+        if (firstPath.done || !firstPath.value) {
+            return res.status(404).json({
+                error: 'There is no valid route from the start point to the destination.',
+            });
+        }
+        return res.status(200).json({
+            message:
+                'At least one valid route was found from the start point to the destination.',
+        });
+    },
+);
 
 router.post(
     '/validate-points',

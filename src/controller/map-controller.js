@@ -3,7 +3,10 @@ import {
     CreateUpdateMapBody,
     MapIdParam,
     MapIdValidationBody,
+    ValidateDimensionsBody,
+    ValidateMapConfigBody,
 } from '../schemas/map-schemas.js';
+import { validateMapConfigStructure } from '../utils/validation-utils.js';
 import express from 'express';
 import service from '../service/map-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
@@ -16,6 +19,40 @@ router.post(
     async (req, res) => {
         const result = await service.createMap(req.body);
         return Result.mapToResponse(result, res);
+    },
+);
+
+router.post(
+    '/validate-config',
+    validationMiddleware(ValidateMapConfigBody),
+    (req, res) => {
+        const { mapConfig } = req.body;
+        if (!validateMapConfigStructure({ mapConfig })) {
+            return res.status(400).json({
+                error: 'The map configuration does not include obstacles or waypoints.',
+            });
+        }
+        return res.status(200).json({
+            message: 'Map configuration validated successfully.',
+        });
+    },
+);
+
+router.post(
+    '/validate-dimensions',
+    validationMiddleware(ValidateDimensionsBody),
+    (req, res) => {
+        const { width, height } = req.body;
+        const limitX = 10000;
+        const limitY = 10000;
+        if (width > limitX || height > limitY) {
+            return res.status(400).json({
+                error: 'The map dimensions exceed acceptable limits.',
+            });
+        }
+        return res.status(200).json({
+            message: 'Map dimensions are within acceptable limits.',
+        });
     },
 );
 
