@@ -6,7 +6,7 @@ const mockCreate = jest.fn();
 const mockFindAll = jest.fn();
 const mockDestroy = jest.fn();
 
-jest.unstable_mockModule('../repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     MapsRepository: {
         findByPk: mockFindByPk,
         create: mockCreate,
@@ -25,7 +25,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const { findPath, validatePoints, traverseMap, optimizePath, validateStops } =
-    await import('../service/pathfinding-service.js');
+    await import('../../src/service/pathfinding-service.js');
 
 describe('pathfinding-service', () => {
     beforeEach(() => {

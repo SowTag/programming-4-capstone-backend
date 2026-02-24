@@ -9,7 +9,7 @@ const mockRepository = {
     destroy: jest.fn(),
 };
 
-jest.unstable_mockModule('../repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     MapsRepository: {},
     ObstaclesRepository: {},
     WaypointsRepository: {},
@@ -18,7 +18,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
 }));
 
 const { makeReadable, makeWritable, makeDeletable, makeCrudService } =
-    await import('../service/crud-operations.js');
+    await import('../../src/service/crud-operations.js');
 
 const toDto = entity => ({ id: entity.id, name: entity.name });
 const toDbRecord = data => ({ name: data.name });

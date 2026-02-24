@@ -4,7 +4,7 @@ import {
     hasCyclicDependencies,
     hasPathRecursive,
     validateMapConfigStructure,
-} from '../utils/validation-utils.js';
+} from '../../src/utils/validation-utils.js';
 
 describe('validation-utils', () => {
     describe('validateMapConfigStructure', () => {

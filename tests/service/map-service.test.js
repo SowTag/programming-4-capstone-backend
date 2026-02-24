@@ -7,7 +7,7 @@ const mockFindAll = jest.fn();
 const mockDestroy = jest.fn();
 const mockBulkCreate = jest.fn();
 
-jest.unstable_mockModule('../repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     MapsRepository: {
         create: mockCreate,
         findByPk: mockFindByPk,
@@ -27,7 +27,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
     UsersRepository: {},
 }));
 
-const mapService = await import('../service/map-service.js');
+const mapService = await import('../../src/service/map-service.js');
 
 describe('map-service', () => {
     beforeEach(() => {
@@ -144,7 +144,7 @@ describe('map-service', () => {
             });
 
             const { ObstaclesRepository } =
-                await import('../repository/main-repository.js');
+                await import('../../src/repository/main-repository.js');
             ObstaclesRepository.destroy.mockResolvedValue(0);
 
             const result = await mapService.updateMap(1, {
@@ -176,7 +176,7 @@ describe('map-service', () => {
             mockDestroy.mockResolvedValue(1);
 
             const { ObstaclesRepository, WaypointsRepository } =
-                await import('../repository/main-repository.js');
+                await import('../../src/repository/main-repository.js');
             ObstaclesRepository.destroy.mockResolvedValue(0);
             WaypointsRepository.destroy.mockResolvedValue(0);
 

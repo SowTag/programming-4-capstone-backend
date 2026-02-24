@@ -6,7 +6,7 @@ import {
     it,
     jest,
 } from '@jest/globals';
-import { createLRUCache } from '../utils/lru-cache.js';
+import { createLRUCache } from '../../src/utils/lru-cache.js';
 
 describe('createLRUCache', () => {
     // eslint-disable-next-line init-declarations

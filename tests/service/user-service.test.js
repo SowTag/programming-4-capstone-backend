@@ -6,7 +6,7 @@ const mockFindByPk = jest.fn();
 const mockFindAll = jest.fn();
 const mockDestroy = jest.fn();
 
-jest.unstable_mockModule('../repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     MapsRepository: {},
     ObstaclesRepository: {},
     WaypointsRepository: {},
@@ -19,7 +19,7 @@ jest.unstable_mockModule('../repository/main-repository.js', () => ({
     },
 }));
 
-const userService = await import('../service/user-service.js');
+const userService = await import('../../src/service/user-service.js');
 
 describe('user-service', () => {
     beforeEach(() => {

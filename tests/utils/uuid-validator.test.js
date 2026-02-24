@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { isValidUuid } from '../utils/uuid-validator.js';
+import { isValidUuid } from '../../src/utils/uuid-validator.js';
 
 describe('isValidUuid', () => {
     it('should return true for a valid lower-case UUID', () => {

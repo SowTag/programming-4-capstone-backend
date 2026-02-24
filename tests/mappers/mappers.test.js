@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
-import { toMapDto, toPlain } from '../mappers/map-mapper.js';
-import { toObstacleDto } from '../mappers/obstacle-mapper.js';
-import { toUserDto } from '../mappers/user-mapper.js';
-import { toWaypointDto } from '../mappers/waypoint-mapper.js';
-import { toRouteDto } from '../mappers/route-mapper.js';
+import { toMapDto, toPlain } from '../../src/mappers/map-mapper.js';
+import { toObstacleDto } from '../../src/mappers/obstacle-mapper.js';
+import { toUserDto } from '../../src/mappers/user-mapper.js';
+import { toWaypointDto } from '../../src/mappers/waypoint-mapper.js';
+import { toRouteDto } from '../../src/mappers/route-mapper.js';
 
 /* eslint-disable sort-keys */
 
