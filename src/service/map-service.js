@@ -105,6 +105,24 @@ const deleteMap = async id => {
         return Result.fail(500, 'map_delete_failed', 'Failed to delete map');
     }
 };
+
+const validateMapId = mapId => {
+    return new Promise((resolve, reject) => {
+        MapsRepository.findByPk(mapId)
+            .then(existingMap => {
+                if (existingMap) {
+                    resolve('The map ID exists in the database.');
+                } else {
+                    reject(
+                        new Error('The map ID does not exist in the database.'),
+                    );
+                }
+            })
+            .catch(() =>
+                reject(new Error('The map ID does not exist in the database.')),
+            );
+    });
+};
 /* eslint-enable sort-keys */
 
 export default {
@@ -113,6 +131,7 @@ export default {
     getMapById,
     listMaps,
     updateMap,
+    validateMapId,
 };
 
-export { createMap, deleteMap, getMapById, listMaps, updateMap };
+export { createMap, deleteMap, getMapById, listMaps, updateMap, validateMapId };

@@ -3,6 +3,7 @@ import { CreateUpdateUserBody, UserIdParam } from '../schemas/user-schemas.js';
 import express from 'express';
 import service from '../service/user-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
+import { memoizationMiddleware } from '../middleware/memoization-middleware.js';
 
 const router = express.Router();
 
@@ -23,6 +24,7 @@ router.get('/', async (req, res) => {
 router.get(
     '/:id',
     validationMiddleware(null, UserIdParam),
+    memoizationMiddleware({ maxItems: 100, ttl: 5 * 60 * 1000 }),
     async (req, res) => {
         const result = await service.getUserById(req.params.id);
         return Result.mapToResponse(result, res);

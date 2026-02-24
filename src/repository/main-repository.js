@@ -2,7 +2,7 @@ import { DataTypes, Sequelize } from 'sequelize';
 import debugLib from 'debug';
 
 const debug = debugLib('app:main-repository');
-const sequelize = new Sequelize('sqlite://pathfinder.db');
+const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
 
 /* eslint-disable sort-keys */
 const MapsRepository = sequelize.define('maps', {

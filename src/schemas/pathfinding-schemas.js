@@ -64,6 +64,13 @@ const SaveRouteBody = z
         map_id: z.number().int().positive(),
     })
     .strict();
+const ValidatePathReachabilityBody = z
+    .object({
+        startPoint: PointSchema,
+        endPoint: PointSchema,
+        obstacles: z.array(PointSchema).optional(),
+    })
+    .strict();
 /* eslint-enable sort-keys */
 
 export {
@@ -72,6 +79,7 @@ export {
     SaveRouteBody,
     TraverseBody,
     ValidateMapBody,
+    ValidatePathReachabilityBody,
     ValidatePointsBody,
     ValidateStopsBody,
 };

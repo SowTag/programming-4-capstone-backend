@@ -79,18 +79,24 @@ const findPath = (data, algorithmFn = runAStar) => {
     try {
         const { start_point, destination_point, map_data } = data;
 
+        const startTime = Date.now();
         const path = algorithmFn(
             map_data,
             start_point,
             destination_point,
             map_data.obstacles || [],
         );
+        const endTime = Date.now();
+        const calculationTimeMs = endTime - startTime;
 
         if (!path) {
             return Result.fail(404, 'path_not_found', 'No optimal path found.');
         }
 
-        return Result.ok({ optimal_path: path });
+        return Result.ok({
+            optimal_path: path,
+            calculationTimeMs,
+        });
     } catch (err) {
         return Result.fail(500, 'algorithm_error', err.message);
     }

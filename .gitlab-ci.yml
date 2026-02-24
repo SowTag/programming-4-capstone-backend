@@ -1,4 +1,5 @@
 stages:
+    - test
     - build
     - publish
 
@@ -6,6 +7,20 @@ variables:
     DOCKER_TLS_CERTDIR: ''
     DOCKER_HOST: tcp://docker:2375
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+
+test:
+    stage: test
+    image: node:24
+    script:
+        - corepack enable
+        - corepack prepare pnpm@latest --activate
+        - pnpm install
+        - pnpm test --coverage
+    coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+    artifacts:
+        paths:
+            - coverage/
+        expire_in: 30 days
 
 docker_build:
     stage: build
