@@ -20,7 +20,8 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
 }));
 
 const waypointService = await import('../../src/service/waypoint-service.js');
-const { MapsRepository } = await import('../../src/repository/main-repository.js');
+const { MapsRepository } =
+    await import('../../src/repository/main-repository.js');
 
 describe('waypoint-service', () => {
     beforeEach(() => {

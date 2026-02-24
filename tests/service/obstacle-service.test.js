@@ -20,7 +20,8 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
 }));
 
 const obstacleService = await import('../../src/service/obstacle-service.js');
-const { MapsRepository } = await import('../../src/repository/main-repository.js');
+const { MapsRepository } =
+    await import('../../src/repository/main-repository.js');
 
 describe('obstacle-service', () => {
     beforeEach(() => {
