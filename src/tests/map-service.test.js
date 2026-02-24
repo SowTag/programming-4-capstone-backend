@@ -195,4 +195,24 @@ describe('map-service', () => {
             expect(result.status).toBe(404);
         });
     });
+
+    describe('validateMapId', () => {
+        it('should resolve if UUID is valid and map exists', async () => {
+            const uuid = '3b47e69f-788d-4b19-b81b-0b4a2fd92799';
+            mockFindByPk.mockResolvedValue({ id: 1 });
+
+            await expect(mapService.validateMapId(uuid)).resolves.toBe(
+                'The map ID exists in the database.',
+            );
+        });
+
+        it('should reject if Map does not exist', async () => {
+            const uuid = '3b47e69f-788d-4b19-b81b-0b4a2fd92799';
+            mockFindByPk.mockResolvedValue(null);
+
+            await expect(mapService.validateMapId(uuid)).rejects.toThrow(
+                'The map ID does not exist in the database.',
+            );
+        });
+    });
 });

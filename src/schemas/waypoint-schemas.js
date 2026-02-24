@@ -19,6 +19,24 @@ const WaypointIdParam = z.object({
 const ListWaypointsQuery = z.object({
     mapId: z.coerce.number().int().positive().optional(),
 });
+const ValidateCyclesBody = z
+    .object({
+        mapConfig: z.object({
+            connections: z.array(
+                z.object({
+                    source: z.string().nonempty(),
+                    target: z.string().nonempty(),
+                }),
+            ),
+        }),
+    })
+    .strict();
+
 /* eslint-enable sort-keys */
 
-export { CreateUpdateWaypointBody, WaypointIdParam, ListWaypointsQuery };
+export {
+    CreateUpdateWaypointBody,
+    WaypointIdParam,
+    ListWaypointsQuery,
+    ValidateCyclesBody,
+};
