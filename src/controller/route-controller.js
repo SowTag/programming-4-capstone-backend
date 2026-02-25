@@ -10,36 +10,31 @@ import validationMiddleware from '../middleware/validation-middleware.js';
 
 const router = express.Router();
 
-router.post('/', validationMiddleware(CreateRouteBody), async (req, res) => {
-    const result = await service.createRoute(req.body);
-    return Result.mapToResponse(result, res);
-});
+router.get('/', validationMiddleware(null, null, ListRoutesQuery), listRoutes);
+router.get('/:id', validationMiddleware(null, RouteIdParam), getRouteById);
 
-router.get(
-    '/',
-    validationMiddleware(null, null, ListRoutesQuery),
-    async (req, res) => {
-        const result = await service.listRoutes(req.query.mapId);
-        return Result.mapToResponse(result, res);
-    },
-);
+router.post('/', validationMiddleware(CreateRouteBody), createRoute);
 
-router.get(
-    '/:id',
-    validationMiddleware(null, RouteIdParam),
-    async (req, res) => {
-        const result = await service.getRouteById(req.params.id);
-        return Result.mapToResponse(result, res);
-    },
-);
-
-router.delete(
-    '/:id',
-    validationMiddleware(null, RouteIdParam),
-    async (req, res) => {
-        const result = await service.deleteRoute(req.params.id);
-        return Result.mapToResponse(result, res);
-    },
-);
+router.delete('/:id', validationMiddleware(null, RouteIdParam), deleteRoute);
 
 export default router;
+
+async function createRoute(req, res) {
+    const result = await service.createRoute(req.body);
+    return Result.mapToResponse(result, res);
+}
+
+async function listRoutes(req, res) {
+    const result = await service.listRoutes(req.query.mapId);
+    return Result.mapToResponse(result, res);
+}
+
+async function getRouteById(req, res) {
+    const result = await service.getRouteById(req.params.id);
+    return Result.mapToResponse(result, res);
+}
+
+async function deleteRoute(req, res) {
+    const result = await service.deleteRoute(req.params.id);
+    return Result.mapToResponse(result, res);
+}
