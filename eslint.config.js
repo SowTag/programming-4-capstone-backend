@@ -42,6 +42,7 @@ const customRules = {
             varsIgnorePattern: '^_',
         },
     ],
+    'no-use-before-define': 'off',
     'no-var': 'error',
     'no-warning-comments': 'off',
     'one-var': 'off',
