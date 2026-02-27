@@ -10,7 +10,7 @@ export const authMiddleware = (req, res, next) => {
         return res.status(401).send();
     }
 
-    const [_tokenType, token] = authHeader;
+    const [_tokenType, token] = authHeader.split(' ');
 
     try {
         const decoded = jwt.verify(token, JWT_SECRET);
