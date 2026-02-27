@@ -17,6 +17,11 @@ router.use(authMiddleware);
 
 router.get('/', listMaps);
 router.get('/:id', validationMiddleware(null, MapIdParam, MapVersionQuery), getMapById);
+router.get(
+    '/:id/versions/:version',
+    validationMiddleware(null, MapIdParam),
+    getMapByVersion,
+);
 
 router.post('/', validationMiddleware(CreateMapBody), createMap);
 
@@ -38,6 +43,11 @@ async function listMaps(req, res) {
 
 async function getMapById(req, res) {
     const result = await service.getMapById(req.params.id, req.userId, req.query.version);
+    return Result.mapToResponse(result, res);
+}
+
+async function getMapByVersion(req, res) {
+    const result = await service.getMapById(req.params.id, req.userId, req.params.version);
     return Result.mapToResponse(result, res);
 }
 
