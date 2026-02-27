@@ -85,7 +85,9 @@ describe('route-service', () => {
             expect(result.ok).toBe(true);
             expect(result.data.id).toBe(10);
             expect(result.data.version).toBe(5);
-            expect(result.data.path).toBe(Buffer.from('pathdata').toString('base64'));
+            expect(result.data.path).toBe(
+                Buffer.from('pathdata').toString('base64'),
+            );
             expect(result.data.MapVersion).toBeUndefined();
         });
 

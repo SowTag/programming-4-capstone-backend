@@ -124,8 +124,9 @@ describe('map-service', () => {
             expect(mockFindOne).toHaveBeenCalledWith(
                 expect.objectContaining({
                     where: { id: 1, userId: 123 },
-                })
+                }),
             );
+            // eslint-disable-next-line prefer-destructuring
             const callArgs = mockFindOne.mock.calls[0][0];
             expect(callArgs.include[0].where).toEqual({ version: 2 });
         });

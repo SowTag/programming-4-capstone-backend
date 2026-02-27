@@ -4,13 +4,28 @@ import { NestedMapIdParam } from '../schemas/map-schemas.js';
 import express from 'express';
 import service from '../service/route-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
+import { authMiddleware } from '../middleware/auth-middleware.js';
 
 const router = express.Router({ mergeParams: true });
 
+router.use(authMiddleware);
+
 router.get('/', validationMiddleware(null, NestedMapIdParam), listRoutes);
-router.get('/:routeId', validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)), getRouteById);
-router.post('/', validationMiddleware(CreateRouteBody, NestedMapIdParam), createRoute);
-router.delete('/:routeId', validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)), deleteRoute);
+router.get(
+    '/:routeId',
+    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)),
+    getRouteById,
+);
+router.post(
+    '/',
+    validationMiddleware(CreateRouteBody, NestedMapIdParam),
+    createRoute,
+);
+router.delete(
+    '/:routeId',
+    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)),
+    deleteRoute,
+);
 
 export default router;
 
@@ -25,11 +40,17 @@ async function listRoutes(req, res) {
 }
 
 async function getRouteById(req, res) {
-    const result = await service.getRouteById(req.params.mapId, req.params.routeId);
+    const result = await service.getRouteById(
+        req.params.mapId,
+        req.params.routeId,
+    );
     return Result.mapToResponse(result, res);
 }
 
 async function deleteRoute(req, res) {
-    const result = await service.deleteRoute(req.params.mapId, req.params.routeId);
+    const result = await service.deleteRoute(
+        req.params.mapId,
+        req.params.routeId,
+    );
     return Result.mapToResponse(result, res);
 }

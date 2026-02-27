@@ -184,7 +184,11 @@ Route.hasMany(Waypoint, {
 Waypoint.belongsTo(Route, { foreignKey: 'routeId' });
 
 // Routes 1:1 RouteStatistics
-Route.hasOne(RouteStatistics, { foreignKey: 'routeId', onDelete: 'CASCADE', hooks: true });
+Route.hasOne(RouteStatistics, {
+    foreignKey: 'routeId',
+    onDelete: 'CASCADE',
+    hooks: true,
+});
 RouteStatistics.belongsTo(Route, { foreignKey: 'routeId' });
 
 export default sequelize;

@@ -50,7 +50,7 @@ const getMapById = async (id, userId, version) => {
             model: MapVersion,
         };
 
-        if (version !== undefined) {
+        if (version) {
             includeOptions.where = { version };
         }
 

@@ -7,7 +7,7 @@ import {
     Waypoint,
 } from '../repository/main-repository.js';
 
-const createRoute = async (mapId, createRouteRequest) => {
+const createRoute = async (mapId, _createRouteRequest) => {
     try {
         const map = await Map.findByPk(mapId, {
             include: [MapVersion],
@@ -22,7 +22,8 @@ const createRoute = async (mapId, createRouteRequest) => {
             return Result.fail(500, 'map_no_versions', 'Map has no versions');
         }
 
-        const mapVersionId = map.MapVersions[0].id;
+        // eslint-disable-next-line no-underscore-dangle
+        const _mapVersionId = map.MapVersions[0].id;
 
         // Stub implementation returning 202
         // TODO Eventually this will add to a worker pool queue
@@ -47,10 +48,10 @@ const listRoutes = async mapId => {
             attributes: { exclude: ['path'] },
             include: [
                 {
-                    model: MapVersion,
-                    where: { mapId },
                     attributes: ['version'],
+                    model: MapVersion,
                     required: true,
+                    where: { mapId },
                 },
             ],
         });
@@ -78,18 +79,18 @@ const getRouteById = async (mapId, routeId) => {
         }
 
         const route = await Route.findOne({
-            where: { id: routeId },
             include: [
                 {
-                    model: MapVersion,
-                    where: { mapId },
                     attributes: ['version'],
+                    model: MapVersion,
                     required: true,
+                    where: { mapId },
                 },
                 { model: Waypoint },
                 { model: RouteStatistics },
             ],
             order: [[Waypoint, 'order', 'ASC']],
+            where: { id: routeId },
         });
 
         if (!route) {
@@ -116,14 +117,14 @@ const getRouteById = async (mapId, routeId) => {
 const deleteRoute = async (mapId, routeId) => {
     try {
         const route = await Route.findOne({
-            where: { id: routeId },
             include: [
                 {
                     model: MapVersion,
-                    where: { mapId },
                     required: true,
+                    where: { mapId },
                 },
             ],
+            where: { id: routeId },
         });
 
         if (!route) {
