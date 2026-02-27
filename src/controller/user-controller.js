@@ -7,7 +7,7 @@ import validationMiddleware from '../middleware/validation-middleware.js';
 
 const router = express.Router();
 
-router.get('/me', authMiddleware, getOwningUser);
+router.get('/me', authMiddleware, getOwnUser);
 router.post('/', validationMiddleware(CreateUserBody), createUser);
 router.put(
     '/me',
@@ -18,7 +18,7 @@ router.put(
 
 export default router;
 
-async function getOwningUser(req, res) {
+async function getOwnUser(req, res) {
     const result = await service.getUserById(req.userId);
     return Result.mapToResponse(result, res);
 }

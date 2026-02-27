@@ -2,9 +2,7 @@ import * as Result from '../utils/result.js';
 import { User } from '../repository/main-repository.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret_for_development';
-const JWT_EXPIRES_IN = '24h';
+import { JWT_EXPIRES_IN, JWT_SECRET } from '../utils/env.js';
 
 const login = async ({ username, password }) => {
     try {
