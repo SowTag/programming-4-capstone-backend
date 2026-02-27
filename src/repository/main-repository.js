@@ -163,15 +163,27 @@ User.hasMany(Map, { foreignKey: 'userId' });
 Map.belongsTo(User, { foreignKey: 'userId' });
 
 // Maps 1:N MapVersions
-Map.hasMany(MapVersion, { foreignKey: 'mapId' });
+Map.hasMany(MapVersion, {
+    foreignKey: 'mapId',
+    hooks: true,
+    onDelete: 'CASCADE',
+});
 MapVersion.belongsTo(Map, { foreignKey: 'mapId' });
 
 // MapVersions 1:N Routes
-MapVersion.hasMany(Route, { foreignKey: 'mapVersionId' });
+MapVersion.hasMany(Route, {
+    foreignKey: 'mapVersionId',
+    hooks: true,
+    onDelete: 'CASCADE',
+});
 Route.belongsTo(MapVersion, { foreignKey: 'mapVersionId' });
 
 // Routes 1:N Waypoints
-Route.hasMany(Waypoint, { foreignKey: 'routeId' });
+Route.hasMany(Waypoint, {
+    foreignKey: 'routeId',
+    hooks: true,
+    onDelete: 'CASCADE',
+});
 Waypoint.belongsTo(Route, { foreignKey: 'routeId' });
 
 // Routes 1:1 RouteStatistics

@@ -2,24 +2,22 @@ import { z } from 'zod';
 import { isValidUuid } from '../utils/uuid-validator.js';
 
 /* eslint-disable sort-keys */
-const CreateUpdateMapBody = z
+const CreateMapBody = z
     .object({
         name: z.string().nonempty(),
-        dimensions: z.object({
-            height: z.number().min(1),
-            width: z.number().min(1),
-        }),
-        obstacles: z.array(
-            z.object({
-                x: z.number().min(0),
-                y: z.number().min(0),
-            }),
-        ),
+        width: z.number().int().min(1),
+        height: z.number().int().min(1),
+    })
+    .strict();
+
+const UpdateMapBody = z
+    .object({
+        name: z.string().nonempty(),
     })
     .strict();
 
 const MapIdParam = z.object({
-    id: z.coerce.number().int().positive(),
+    id: z.uuid(),
 });
 
 const MapIdValidationBody = z
@@ -48,7 +46,8 @@ const ValidateDimensionsBody = z
 /* eslint-enable sort-keys */
 
 export {
-    CreateUpdateMapBody,
+    CreateMapBody,
+    UpdateMapBody,
     MapIdParam,
     MapIdValidationBody,
     ValidateMapConfigBody,

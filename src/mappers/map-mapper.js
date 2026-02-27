@@ -27,10 +27,24 @@ const toMapDto = entity => {
             y: wp.y,
             name: wp.name,
         })),
-        createdAt: plain.createdAt,
         updatedAt: plain.updatedAt,
+    };
+};
+
+const toMapListDto = entity => {
+    if (!entity) {
+        return null;
+    }
+
+    const plain = toPlain(entity);
+
+    return {
+        id: plain.id,
+        name: plain.name,
+        width: plain.width,
+        height: plain.height,
     };
 };
 /* eslint-enable sort-keys */
 
-export { toMapDto, toPlain };
+export { toMapDto, toMapListDto, toPlain };

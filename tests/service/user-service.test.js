@@ -9,11 +9,7 @@ const mockDestroy = jest.fn();
 const mockHash = jest.spyOn(bcrypt, 'hash');
 
 jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
-    MapsRepository: {},
-    ObstaclesRepository: {},
-    WaypointsRepository: {},
-    RoutesRepository: {},
-    UsersRepository: {
+    User: {
         create: mockCreate,
         findByPk: mockFindByPk,
         findOne: mockFindOne,
