@@ -31,7 +31,7 @@ const MapIdValidationBody = z
     .strict();
 const ValidateMapConfigBody = z
     .object({
-        mapId: z.string().uuid(),
+        mapId: z.uuid(),
         mapConfig: z.object({
             obstacles: z.array(z.any()).optional(),
             waypoints: z.array(z.any()).optional(),

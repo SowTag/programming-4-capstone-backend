@@ -25,5 +25,10 @@ export const RoutesRepository = {
 };
 
 export const UsersRepository = {
+    create: jest.fn(),
+    destroy: jest.fn(),
+    findByPk: jest.fn(),
+    findOne: jest.fn(),
     sync: jest.fn(),
+    update: jest.fn(),
 };

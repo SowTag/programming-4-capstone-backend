@@ -1,3 +1,4 @@
+import authController from './controller/auth-controller.js';
 import errorMiddleware from './middleware/error-middleware.js';
 import express from 'express';
 import mapsController from './controller/map-controller.js';
@@ -14,6 +15,7 @@ const app = express();
 app.use(morgan('dev'));
 app.use(express.json());
 
+app.use('/api/auth', authController);
 app.use('/api/maps', mapsController);
 app.use('/api/obstacles', obstaclesController);
 app.use('/api/routes', routesController);

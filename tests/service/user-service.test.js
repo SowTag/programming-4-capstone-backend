@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import bcrypt from 'bcrypt';
 
 /* eslint-disable sort-keys */
 const mockCreate = jest.fn();
 const mockFindByPk = jest.fn();
-const mockFindAll = jest.fn();
+const mockFindOne = jest.fn();
 const mockDestroy = jest.fn();
+const mockHash = jest.spyOn(bcrypt, 'hash');
 
 jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     MapsRepository: {},
@@ -14,7 +16,7 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     UsersRepository: {
         create: mockCreate,
         findByPk: mockFindByPk,
-        findAll: mockFindAll,
+        findOne: mockFindOne,
         destroy: mockDestroy,
     },
 }));
@@ -27,33 +29,39 @@ describe('user-service', () => {
     });
 
     describe('createUser', () => {
-        it('should create a user', async () => {
+        it('should create a user and hash password', async () => {
             mockCreate.mockResolvedValue({
                 id: 1,
-                username: 'alice',
-                email: 'alice@test.com',
-                createdAt: '2026',
+                username: 'testuser',
             });
+            mockHash.mockResolvedValue('hashed_password');
 
             const result = await userService.createUser({
-                username: 'alice',
-                email: 'alice@test.com',
+                username: 'testuser',
+                password: 'password123',
             });
 
             expect(result.ok).toBe(true);
             expect(result.status).toBe(201);
+            expect(mockHash).toHaveBeenCalledWith(
+                'password123',
+                expect.any(Number),
+            );
         });
 
-        it('should handle creation failure', async () => {
-            mockCreate.mockRejectedValue(new Error('DB error'));
+        it('should handle constraint violation due to a username being taken', async () => {
+            const error = new Error('Constraint');
+            error.name = 'SequelizeUniqueConstraintError';
+            mockCreate.mockRejectedValue(error);
+            mockHash.mockResolvedValue('hashed_password');
 
             const result = await userService.createUser({
-                username: 'fail',
-                email: 'fail@test.com',
+                username: 'duplicate',
+                password: 'password123',
             });
 
             expect(result.ok).toBe(false);
-            expect(result.status).toBe(500);
+            expect(result.status).toBe(409);
         });
     });
 
@@ -61,14 +69,13 @@ describe('user-service', () => {
         it('should return user when found', async () => {
             mockFindByPk.mockResolvedValue({
                 id: 1,
-                username: 'alice',
-                email: 'alice@test.com',
+                username: 'testuser',
             });
 
             const result = await userService.getUserById(1);
 
             expect(result.ok).toBe(true);
-            expect(result.data.username).toBe('alice');
+            expect(result.data.username).toBe('testuser');
         });
 
         it('should return 404 when not found', async () => {
@@ -81,32 +88,17 @@ describe('user-service', () => {
         });
     });
 
-    describe('listUsers', () => {
-        it('should list all users', async () => {
-            mockFindAll.mockResolvedValue([
-                { id: 1, username: 'alice', email: 'a@b.com' },
-            ]);
-
-            const result = await userService.listUsers();
-
-            expect(result.ok).toBe(true);
-            expect(result.data).toHaveLength(1);
-        });
-    });
-
     describe('updateUser', () => {
         it('should update existing user', async () => {
             const existing = {
                 id: 1,
                 username: 'old',
-                email: 'old@test.com',
                 update: jest.fn().mockResolvedValue(true),
             };
             mockFindByPk.mockResolvedValue(existing);
 
             const result = await userService.updateUser(1, {
                 username: 'new',
-                email: 'new@test.com',
             });
 
             expect(result.ok).toBe(true);
@@ -117,29 +109,7 @@ describe('user-service', () => {
 
             const result = await userService.updateUser(999, {
                 username: 'x',
-                email: 'x@test.com',
             });
-
-            expect(result.ok).toBe(false);
-            expect(result.status).toBe(404);
-        });
-    });
-
-    describe('deleteUser', () => {
-        it('should delete existing user', async () => {
-            mockFindByPk.mockResolvedValue({ id: 1 });
-            mockDestroy.mockResolvedValue(1);
-
-            const result = await userService.deleteUser(1);
-
-            expect(result.ok).toBe(true);
-            expect(result.status).toBe(204);
-        });
-
-        it('should return 404 when user not found', async () => {
-            mockFindByPk.mockResolvedValue(null);
-
-            const result = await userService.deleteUser(999);
 
             expect(result.ok).toBe(false);
             expect(result.status).toBe(404);

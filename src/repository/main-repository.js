@@ -15,7 +15,7 @@ const getPathStates = () => [
     'FAILED_MEMORY_LIMIT_EXCEEDED',
 ];
 
-const User = sequelize.define('User', {
+export const User = sequelize.define('User', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
@@ -33,7 +33,7 @@ const User = sequelize.define('User', {
     },
 });
 
-const Map = sequelize.define('Map', {
+export const Map = sequelize.define('Map', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
@@ -53,7 +53,7 @@ const Map = sequelize.define('Map', {
     },
 });
 
-const MapVersion = sequelize.define('MapVersion', {
+export const MapVersion = sequelize.define('MapVersion', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
@@ -74,7 +74,7 @@ const MapVersion = sequelize.define('MapVersion', {
     },
 });
 
-const Route = sequelize.define('Route', {
+export const Route = sequelize.define('Route', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
@@ -107,24 +107,24 @@ const Route = sequelize.define('Route', {
             'Path blob is a bitfield, should be analyzed as a sequence of nibbles referencing the directions to reach the end point from the start point.',
     },
     algorithm: {
-        type: DataTypes.ENUM(getAlgorithms()),
+        type: DataTypes.ENUM(...getAlgorithms()),
         allowNull: false,
     },
     engine: {
-        type: DataTypes.ENUM(getExecutionEngines()),
+        type: DataTypes.ENUM(...getExecutionEngines()),
         allowNull: false,
     },
     distanceMetric: {
-        type: DataTypes.ENUM(getDistanceMetrics()),
+        type: DataTypes.ENUM(...getDistanceMetrics()),
         allowNull: false,
     },
     status: {
-        type: DataTypes.ENUM(getPathStates()),
+        type: DataTypes.ENUM(...getPathStates()),
         allowNull: false,
     },
 });
 
-const Waypoint = sequelize.define('Waypoint', {
+export const Waypoint = sequelize.define('Waypoint', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
