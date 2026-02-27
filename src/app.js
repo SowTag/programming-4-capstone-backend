@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import notFoundMiddleware from './middleware/not-found-middleware.js';
 import obstaclesController from './controller/obstacle-controller.js';
 import routesController from './controller/route-controller.js';
+import serializationController from './controller/serialization-controller.js';
 import usersController from './controller/user-controller.js';
 import { MAX_BODY_SIZE } from './utils/env.js';
 
@@ -19,6 +20,7 @@ app.use('/api/maps', mapsController);
 app.use('/api/maps/:mapId/obstacles', obstaclesController);
 app.use('/api/maps/:mapId/versions/:version/obstacles', obstaclesController);
 app.use('/api/maps/:mapId/routes', routesController);
+app.use('/api/serialization', serializationController);
 app.use('/api/users', usersController);
 
 app.use(notFoundMiddleware);

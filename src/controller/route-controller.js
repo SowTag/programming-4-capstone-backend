@@ -13,7 +13,7 @@ router.use(authMiddleware);
 router.get('/', validationMiddleware(null, NestedMapIdParam), listRoutes);
 router.get(
     '/:routeId',
-    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)),
+    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam.shape)),
     getRouteById,
 );
 router.post(
@@ -23,7 +23,7 @@ router.post(
 );
 router.delete(
     '/:routeId',
-    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam)),
+    validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam.shape)),
     deleteRoute,
 );
 
