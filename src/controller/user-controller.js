@@ -10,7 +10,7 @@ const router = express.Router();
 router.get('/me', authMiddleware, getOwningUser);
 router.post('/', validationMiddleware(CreateUserBody), createUser);
 router.put(
-    '/',
+    '/me',
     authMiddleware,
     validationMiddleware(UpdateUserBody),
     updateUser,
