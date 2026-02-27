@@ -1,51 +1,146 @@
 import * as Result from '../utils/result.js';
 import {
-    MapsRepository,
-    RoutesRepository,
+    Map,
+    MapVersion,
+    Route,
+    RouteStatistics,
+    Waypoint,
 } from '../repository/main-repository.js';
-import { toRouteDto } from '../mappers/route-mapper.js';
-import { makeDeletable, makeReadable } from './crud-operations.js';
 
-const readable = makeReadable(RoutesRepository, toRouteDto, 'route');
-const deletable = makeDeletable(RoutesRepository, 'route');
-
-const createRoute = async createRouteRequest => {
+const createRoute = async (mapId, createRouteRequest) => {
     try {
-        const map = await MapsRepository.findByPk(createRouteRequest.mapId);
+        const map = await Map.findByPk(mapId, {
+            include: [MapVersion],
+            order: [[MapVersion, 'version', 'DESC']],
+        });
+
         if (!map) {
             return Result.fail(404, 'map_not_found', 'Map not found');
         }
 
-        const route = await RoutesRepository.create({
-            distance: createRouteRequest.distance,
-            endX: createRouteRequest.end.x,
-            endY: createRouteRequest.end.y,
-            map_id: createRouteRequest.mapId,
-            startX: createRouteRequest.start.x,
-            startY: createRouteRequest.start.y,
-        });
+        if (!map.MapVersions || map.MapVersions.length === 0) {
+            return Result.fail(500, 'map_no_versions', 'Map has no versions');
+        }
 
-        return Result.ok(toRouteDto(route), 201);
+        const mapVersionId = map.MapVersions[0].id;
+
+        // Stub implementation returning 202
+        // TODO Eventually this will add to a worker pool queue
+        return Result.ok(null, 202);
     } catch (_err) {
         return Result.fail(
             500,
             'route_create_failed',
-            'Failed to create route',
+            'Failed to schedule route calculation',
         );
     }
 };
 
 const listRoutes = async mapId => {
-    const where = {};
-    if (mapId) {
-        where.map_id = mapId;
+    try {
+        const map = await Map.findByPk(mapId);
+        if (!map) {
+            return Result.fail(404, 'map_not_found', 'Map not found');
+        }
+
+        const routes = await Route.findAll({
+            attributes: { exclude: ['path'] },
+            include: [
+                {
+                    model: MapVersion,
+                    where: { mapId },
+                    attributes: ['version'],
+                    required: true,
+                },
+            ],
+        });
+
+        const dtos = routes.map(route => {
+            const dto = route.toJSON();
+            if (dto.MapVersion) {
+                dto.version = dto.MapVersion.version;
+                delete dto.MapVersion;
+            }
+            return dto;
+        });
+
+        return Result.ok(dtos);
+    } catch (_err) {
+        return Result.fail(500, 'routes_list_failed', 'Failed to list routes');
     }
-    return readable.listAll(where);
 };
 
-const getRouteById = readable.getById;
+const getRouteById = async (mapId, routeId) => {
+    try {
+        const map = await Map.findByPk(mapId);
+        if (!map) {
+            return Result.fail(404, 'map_not_found', 'Map not found');
+        }
 
-const deleteRoute = deletable.remove;
+        const route = await Route.findOne({
+            where: { id: routeId },
+            include: [
+                {
+                    model: MapVersion,
+                    where: { mapId },
+                    attributes: ['version'],
+                    required: true,
+                },
+                { model: Waypoint },
+                { model: RouteStatistics },
+            ],
+            order: [[Waypoint, 'order', 'ASC']],
+        });
+
+        if (!route) {
+            return Result.fail(404, 'route_not_found', 'Route not found');
+        }
+
+        const dto = route.toJSON();
+        if (dto.MapVersion) {
+            dto.version = dto.MapVersion.version;
+            delete dto.MapVersion;
+        }
+
+        // Base64 decode path if it exists
+        if (dto.path) {
+            dto.path = dto.path.toString('base64');
+        }
+
+        return Result.ok(dto);
+    } catch (_err) {
+        return Result.fail(500, 'route_get_failed', 'Failed to get route');
+    }
+};
+
+const deleteRoute = async (mapId, routeId) => {
+    try {
+        const route = await Route.findOne({
+            where: { id: routeId },
+            include: [
+                {
+                    model: MapVersion,
+                    where: { mapId },
+                    required: true,
+                },
+            ],
+        });
+
+        if (!route) {
+            return Result.fail(404, 'route_not_found', 'Route not found');
+        }
+
+        await route.destroy();
+
+        return Result.ok(null, 204);
+    } catch (_err) {
+        return Result.fail(
+            500,
+            'route_delete_failed',
+            'Failed to delete route',
+        );
+    }
+};
 
 export default {
     createRoute,

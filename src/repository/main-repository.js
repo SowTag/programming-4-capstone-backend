@@ -140,23 +140,20 @@ export const Waypoint = sequelize.define('Waypoint', {
     },
 });
 
-/* eslint-disable */
-// This is for a future idea, but I'll see which statistics can be added depending on the algorithm
-// export const RouteStatistics = sequelize.define('RouteStatistics', {
-//     id: {
-//         type: DataTypes.UUID,
-//         defaultValue: DataTypes.UUIDV4,
-//         primaryKey: true,
-//     },
-//     databaseAccessTime: { type: DataTypes.DOUBLE },
-//     heuristicTime: { type: DataTypes.DOUBLE },
-//     pathfindingTime: { type: DataTypes.DOUBLE },
-//     corneringTime: { type: DataTypes.DOUBLE },
-//     totalTime: { type: DataTypes.DOUBLE },
-//     memoryUsage: { type: DataTypes.DOUBLE },
-//     nodesVisited: { type: DataTypes.INTEGER },
-// });
-/* eslint-enable */
+export const RouteStatistics = sequelize.define('RouteStatistics', {
+    id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+    },
+    databaseAccessTime: { type: DataTypes.DOUBLE },
+    heuristicTime: { type: DataTypes.DOUBLE },
+    pathfindingTime: { type: DataTypes.DOUBLE },
+    corneringTime: { type: DataTypes.DOUBLE },
+    totalTime: { type: DataTypes.DOUBLE },
+    memoryUsage: { type: DataTypes.DOUBLE },
+    nodesVisited: { type: DataTypes.INTEGER },
+});
 
 // Users 1:N Maps
 User.hasMany(Map, { foreignKey: 'userId' });
@@ -187,7 +184,7 @@ Route.hasMany(Waypoint, {
 Waypoint.belongsTo(Route, { foreignKey: 'routeId' });
 
 // Routes 1:1 RouteStatistics
-// Route.hasOne(RouteStatistics, { foreignKey: 'routeId' });
-// RouteStatistics.belongsTo(Route, { foreignKey: 'routeId' });
+Route.hasOne(RouteStatistics, { foreignKey: 'routeId', onDelete: 'CASCADE', hooks: true });
+RouteStatistics.belongsTo(Route, { foreignKey: 'routeId' });
 
 export default sequelize;

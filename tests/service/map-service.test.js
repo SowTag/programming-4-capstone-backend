@@ -9,14 +9,14 @@ const mockDestroy = jest.fn();
 const mockUpdate = jest.fn();
 
 jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
-    MapsRepository: {
+    Map: {
         create: mockCreate,
         findByPk: mockFindByPk,
         findOne: mockFindOne,
         findAll: mockFindAll,
         destroy: mockDestroy,
     },
-    MapVersionRepository: {
+    MapVersion: {
         create: jest.fn(),
     },
 }));
@@ -98,6 +98,36 @@ describe('map-service', () => {
             expect(result.data.obstacles).toBe(
                 Buffer.from('zeroed_data').toString('base64'),
             );
+        });
+
+        it('should query for a specific version when provided', async () => {
+            const mockMap = {
+                MapVersions: [
+                    {
+                        version: 2,
+                        obstacles: Buffer.from('v2_data'),
+                    },
+                ],
+                get: () => ({
+                    id: 1,
+                    name: 'Map',
+                    width: 10,
+                    height: 10,
+                }),
+            };
+            mockFindOne.mockResolvedValue(mockMap);
+
+            const result = await mapService.getMapById(1, 123, 2);
+
+            expect(result.ok).toBe(true);
+            expect(result.data.version).toBe(2);
+            expect(mockFindOne).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { id: 1, userId: 123 },
+                })
+            );
+            const callArgs = mockFindOne.mock.calls[0][0];
+            expect(callArgs.include[0].where).toEqual({ version: 2 });
         });
 
         it('should return 404 when not found or unauthorized', async () => {
