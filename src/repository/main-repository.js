@@ -1,92 +1,181 @@
 import { DataTypes, Sequelize } from 'sequelize';
-import debugLib from 'debug';
 
-const debug = debugLib('app:main-repository');
 const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
 
 /* eslint-disable sort-keys */
-const MapsRepository = sequelize.define('maps', {
+
+// TODO: Unmock this, move to proper service
+const getExecutionEngines = () => ['NODEJS'];
+const getAlgorithms = () => ['A_STAR'];
+const getDistanceMetrics = () => ['TAXICAB'];
+const getPathStates = () => [
+    'SUCCESS_PATH_FOUND',
+    'FAILED_NO_PATH',
+    'FAILED_TIME_LIMIT_EXCEEDED',
+    'FAILED_MEMORY_LIMIT_EXCEEDED',
+];
+
+const User = sequelize.define('User', {
     id: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
-    name: DataTypes.STRING,
-    width: DataTypes.INTEGER,
-    height: DataTypes.INTEGER,
+    username: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+    },
+    password: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        comment: "The users's password, bcrypt-hashed",
+    },
 });
 
-const ObstaclesRepository = sequelize.define('obstacles', {
+const Map = sequelize.define('Map', {
     id: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
-    x: DataTypes.INTEGER,
-    y: DataTypes.INTEGER,
-    size: DataTypes.INTEGER,
+    name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    width: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+    },
+    height: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+    },
 });
 
-const WaypointsRepository = sequelize.define('waypoints', {
+const MapVersion = sequelize.define('MapVersion', {
     id: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
-    x: DataTypes.INTEGER,
-    y: DataTypes.INTEGER,
-    name: DataTypes.STRING,
+    version: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+        comment:
+            "The map version, a map's obstacles are considered to be those contained in the map with the highest version",
+    },
+    obstacles: {
+        type: DataTypes.BLOB,
+        allowNull: true,
+        comment:
+            'An obstacle bitfield. A tile is an obstacle if this blob contains a 1 at the ((x * width) + y)th bit. This blob should be width * height bits.',
+    },
 });
 
-const RoutesRepository = sequelize.define('routes', {
+const Route = sequelize.define('Route', {
     id: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
-    startX: DataTypes.INTEGER,
-    startY: DataTypes.INTEGER,
-    endX: DataTypes.INTEGER,
-    endY: DataTypes.INTEGER,
-    distance: DataTypes.INTEGER,
-    path: DataTypes.JSON,
+    startX: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        comment: 'Start point X coordinate',
+    },
+    startY: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        comment: 'Start point Y coordinate',
+    },
+    endX: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        comment: 'End point X coordinate',
+    },
+    endY: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        comment: 'End point Y coordinate',
+    },
+    path: {
+        type: DataTypes.BLOB,
+        allowNull: true,
+        comment:
+            'Path blob is a bitfield, should be analyzed as a sequence of nibbles referencing the directions to reach the end point from the start point.',
+    },
+    algorithm: {
+        type: DataTypes.ENUM(getAlgorithms()),
+        allowNull: false,
+    },
+    engine: {
+        type: DataTypes.ENUM(getExecutionEngines()),
+        allowNull: false,
+    },
+    distanceMetric: {
+        type: DataTypes.ENUM(getDistanceMetrics()),
+        allowNull: false,
+    },
+    status: {
+        type: DataTypes.ENUM(getPathStates()),
+        allowNull: false,
+    },
 });
 
-const UsersRepository = sequelize.define('users', {
+const Waypoint = sequelize.define('Waypoint', {
     id: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        autoIncrement: true,
     },
-    username: DataTypes.STRING,
-    email: DataTypes.STRING,
-});
-/* eslint-enable sort-keys */
-
-MapsRepository.hasMany(ObstaclesRepository, {
-    foreignKey: 'map_id',
-});
-
-MapsRepository.hasMany(RoutesRepository, {
-    foreignKey: 'map_id',
+    x: { type: DataTypes.INTEGER, allowNull: false },
+    y: { type: DataTypes.INTEGER, allowNull: false },
+    order: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        comment:
+            'The order in which this waypoint should be visited, waypoints get visited from low to high.',
+    },
 });
 
-MapsRepository.hasMany(WaypointsRepository, {
-    foreignKey: 'map_id',
-});
+/* eslint-disable */
+// This is for a future idea, but I'll see which statistics can be added depending on the algorithm
+// export const RouteStatistics = sequelize.define('RouteStatistics', {
+//     id: {
+//         type: DataTypes.UUID,
+//         defaultValue: DataTypes.UUIDV4,
+//         primaryKey: true,
+//     },
+//     databaseAccessTime: { type: DataTypes.DOUBLE },
+//     heuristicTime: { type: DataTypes.DOUBLE },
+//     pathfindingTime: { type: DataTypes.DOUBLE },
+//     corneringTime: { type: DataTypes.DOUBLE },
+//     totalTime: { type: DataTypes.DOUBLE },
+//     memoryUsage: { type: DataTypes.DOUBLE },
+//     nodesVisited: { type: DataTypes.INTEGER },
+// });
+/* eslint-enable */
 
-debug('sync started');
-await MapsRepository.sync({ alter: true });
-await RoutesRepository.sync({ alter: true });
-await ObstaclesRepository.sync({ alter: true });
-await UsersRepository.sync({ alter: true });
-await WaypointsRepository.sync({ alter: true });
-debug('sync finished');
+// Users 1:N Maps
+User.hasMany(Map, { foreignKey: 'userId' });
+Map.belongsTo(User, { foreignKey: 'userId' });
 
-export {
-    MapsRepository,
-    ObstaclesRepository,
-    WaypointsRepository,
-    RoutesRepository,
-    UsersRepository,
-};
+// Maps 1:N MapVersions
+Map.hasMany(MapVersion, { foreignKey: 'mapId' });
+MapVersion.belongsTo(Map, { foreignKey: 'mapId' });
+
+// MapVersions 1:N Routes
+MapVersion.hasMany(Route, { foreignKey: 'mapVersionId' });
+Route.belongsTo(MapVersion, { foreignKey: 'mapVersionId' });
+
+// Routes 1:N Waypoints
+Route.hasMany(Waypoint, { foreignKey: 'routeId' });
+Waypoint.belongsTo(Route, { foreignKey: 'routeId' });
+
+// Routes 1:1 RouteStatistics
+// Route.hasOne(RouteStatistics, { foreignKey: 'routeId' });
+// RouteStatistics.belongsTo(Route, { foreignKey: 'routeId' });
+
+export default sequelize;
