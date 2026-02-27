@@ -44,11 +44,19 @@ const listMaps = async userId => {
     }
 };
 
-const getMapById = async (id, userId) => {
+const getMapById = async (id, userId, version) => {
     try {
+        const includeOptions = {
+            model: MapVersion,
+        };
+
+        if (version !== undefined) {
+            includeOptions.where = { version };
+        }
+
         const map = await Map.findOne({
             where: { id, userId },
-            include: [MapVersion],
+            include: [includeOptions],
             order: [[MapVersion, 'version', 'DESC']],
         });
 

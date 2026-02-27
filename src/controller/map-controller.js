@@ -3,6 +3,7 @@ import {
     CreateMapBody,
     MapIdParam,
     UpdateMapBody,
+    MapVersionQuery,
 } from '../schemas/map-schemas.js';
 import express from 'express';
 import service from '../service/map-service.js';
@@ -15,7 +16,7 @@ import { authMiddleware } from '../middleware/auth-middleware.js';
 router.use(authMiddleware);
 
 router.get('/', listMaps);
-router.get('/:id', validationMiddleware(null, MapIdParam), getMapById);
+router.get('/:id', validationMiddleware(null, MapIdParam, MapVersionQuery), getMapById);
 
 router.post('/', validationMiddleware(CreateMapBody), createMap);
 
@@ -36,7 +37,7 @@ async function listMaps(req, res) {
 }
 
 async function getMapById(req, res) {
-    const result = await service.getMapById(req.params.id, req.userId);
+    const result = await service.getMapById(req.params.id, req.userId, req.query.version);
     return Result.mapToResponse(result, res);
 }
 

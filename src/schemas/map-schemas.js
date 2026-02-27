@@ -20,6 +20,14 @@ const MapIdParam = z.object({
     id: z.uuid(),
 });
 
+const NestedMapIdParam = z.object({
+    mapId: z.uuid(),
+});
+
+const MapVersionQuery = z.object({
+    version: z.coerce.number().int().min(1).optional(),
+});
+
 const MapIdValidationBody = z
     .object({
         mapId: z.string().refine(isValidUuid, {
@@ -52,4 +60,6 @@ export {
     MapIdValidationBody,
     ValidateMapConfigBody,
     ValidateDimensionsBody,
+    MapVersionQuery,
+    NestedMapIdParam,
 };
