@@ -29,6 +29,7 @@ const customRules = {
     'max-params': ['error', { max: 4 }],
     'max-statements': 'off',
     'new-cap': 'off',
+    'no-bitwise': 'off',
     'no-console': 'off',
     'no-continue': 'off',
     'no-magic-numbers': 'off',
