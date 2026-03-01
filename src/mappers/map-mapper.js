@@ -43,6 +43,8 @@ const toMapListDto = entity => {
         name: plain.name,
         width: plain.width,
         height: plain.height,
+        createdAt: plain.createdAt,
+        updatedAt: plain.updatedAt,
     };
 };
 /* eslint-enable sort-keys */
