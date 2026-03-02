@@ -1,11 +1,13 @@
 /* eslint-disable sort-keys, id-length */
 
+/** @import {Point} from '../types/point.d.ts' */
+
 /**
  * Runs the A* pathfinding algorithm on a given map from a start and destination
  * points.
  * @param map the map to pathfind in
- * @param start the start point
- * @param dest the end point
+ * @param {Point} start the start point
+ * @param {Point} dest the end point
  * @param obstacles an array of obstacle points
  * @returns {null|*[]} null if no path is found or an array of points (the path) otherwise
  */
