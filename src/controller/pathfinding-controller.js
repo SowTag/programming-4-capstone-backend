@@ -14,7 +14,7 @@ import {
     hasPathRecursive,
 } from '../utils/validation-utils.js';
 import express from 'express';
-import service from '../service/pathfinding-service.js';
+import service from '../service/legacy-pathfinding-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 
 const router = express.Router();
