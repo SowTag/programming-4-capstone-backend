@@ -1,603 +1,510 @@
 {
-	"info": {
-		"_postman_id": "8ca61e25-4866-46a2-b887-f68963e2da24",
-		"name": "Pathfinder API",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-	},
-	"item": [
-		{
-			"name": "Auth",
-			"item": [
-				{
-					"name": "Log in",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"username\": \"maddock\",\n    \"password\": \"password\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/auth/login",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"auth",
-								"login"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Users",
-			"item": [
-				{
-					"name": "Create a user",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"username\": \"{{$randomUserName}}\",\n    \"password\": \"password\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/users",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update the current user",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"username\": \"Garry.Erdman\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/users/me",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users",
-								"me"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get the current user",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/users/me",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"users",
-								"me"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Maps",
-			"item": [
-				{
-					"name": "Get own maps",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maps",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get a map by ID",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Create a map",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"name\": \"{{$randomCompanyName}}\",\n    \"width\": 10,\n    \"height\": 10\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maps",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update a map",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"name\": \"{{$randomCompanyName}}\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete a map",
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "",
-								"value": "",
-								"type": "default"
-							}
-						],
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "b1bdf72b-b8ff-449c-aec6-3a514c61706e"
-								}
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Routes",
-			"item": [
-				{
-					"name": "Get routes for a map",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id/routes",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id",
-								"routes"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get a specific route for a map",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id/routes/:routeId",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id",
-								"routes",
-								":routeId"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": ""
-								},
-								{
-									"key": "routeId",
-									"value": ""
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Create a route and pathfind",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"algorithm\": \"A_STAR\",\n    \"distanceMetric\": \"TAXICAB\",\n    \"engine\": \"NODEJS\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id/routes",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id",
-								"routes"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get ongoing route calculation jobs",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    }\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maps/:id/routes/jobs/:jobId",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maps",
-								":id",
-								"routes",
-								"jobs",
-								":jobId"
-							],
-							"variable": [
-								{
-									"key": "id",
-									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
-								},
-								{
-									"key": "jobId",
-									"value": "f3b3a855-ec2b-4e28-84be-eb5810bb47a6"
-								}
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Serialization utilities",
-			"item": [
-				{
-					"name": "Serialize a path",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"path\": [\n        { \"x\": 0, \"y\": 0 },\n        { \"x\": 1, \"y\": 0 },\n        { \"x\": 1, \"y\": 1 },\n        { \"x\": 0, \"y\": 1 }\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/serialization/path/serialize",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"serialization",
-								"path",
-								"serialize"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deserialize a path",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"start\": { \"x\": 5, \"y\": 5 },\n    \"data\": \"QoA=\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/serialization/path/deserialize",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"serialization",
-								"path",
-								"deserialize"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Serialize obstacles",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"obstacles\": [\n        { \"x\": 2, \"y\": 3 },\n        { \"x\": 0, \"y\": 2 }\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/serialization/obstacles/serialize",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"serialization",
-								"obstacles",
-								"serialize"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deserialize obstacles",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"data\": \"AAQCAA==\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/serialization/obstacles/deserialize",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"serialization",
-								"obstacles",
-								"deserialize"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Metadata",
-			"item": [
-				{
-					"name": "Get available algorithms",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/metadata/algorithms",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"metadata",
-								"algorithms"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Server statistics",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/metadata/stats",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"metadata",
-								"stats"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		}
-	],
-	"auth": {
-		"type": "bearer",
-		"bearer": [
-			{
-				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjU1MTZhNzA3LWFhOTItNDc0NS05N2FkLTM3MmNlMzUzZTIyOCIsImlhdCI6MTc3MjQwMDAxNCwiZXhwIjoxNzczMDA0ODE0fQ.P2gTtqR_EkLKuOfq8_96AwnkwDeKZsWxKJ9VP5b8LoA",
-				"type": "string"
-			}
-		]
-	},
-	"event": [
-		{
-			"listen": "prerequest",
-			"script": {
-				"type": "text/javascript",
-				"exec": [
-					""
-				]
-			}
-		},
-		{
-			"listen": "test",
-			"script": {
-				"type": "text/javascript",
-				"exec": [
-					""
-				]
-			}
-		}
-	],
-	"variable": [
-		{
-			"key": "baseUrl",
-			"value": "http://localhost:3000",
-			"type": "default"
-		}
-	]
+    "info": {
+        "_postman_id": "8ca61e25-4866-46a2-b887-f68963e2da24",
+        "name": "Pathfinder API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Log in",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"maddock\",\n    \"password\": \"password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "login"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "item": [
+                {
+                    "name": "Create a user",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"{{$randomUserName}}\",\n    \"password\": \"password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "users"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update the current user",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"Garry.Erdman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "users", "me"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get the current user",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "users", "me"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Maps",
+            "item": [
+                {
+                    "name": "Get own maps",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get a map by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps", ":id"],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create a map",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"{{$randomCompanyName}}\",\n    \"width\": 10,\n    \"height\": 10\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update a map",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"{{$randomCompanyName}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps", ":id"],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a map",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "",
+                                "value": "",
+                                "type": "default"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps", ":id"],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "b1bdf72b-b8ff-449c-aec6-3a514c61706e"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Routes",
+            "item": [
+                {
+                    "name": "Get routes for a map",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id/routes",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps", ":id", "routes"],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get a specific route for a map",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id/routes/:routeId",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "maps",
+                                ":id",
+                                "routes",
+                                ":routeId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "routeId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create a route and pathfind",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"algorithm\": \"A_STAR\",\n    \"distanceMetric\": \"TAXICAB\",\n    \"engine\": \"NODEJS\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id/routes",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "maps", ":id", "routes"],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get ongoing route calculation jobs",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/maps/:id/routes/jobs/:jobId",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "maps",
+                                ":id",
+                                "routes",
+                                "jobs",
+                                ":jobId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+                                },
+                                {
+                                    "key": "jobId",
+                                    "value": "f3b3a855-ec2b-4e28-84be-eb5810bb47a6"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Serialization utilities",
+            "item": [
+                {
+                    "name": "Serialize a path",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"path\": [\n        { \"x\": 0, \"y\": 0 },\n        { \"x\": 1, \"y\": 0 },\n        { \"x\": 1, \"y\": 1 },\n        { \"x\": 0, \"y\": 1 }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/serialization/path/serialize",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "serialization",
+                                "path",
+                                "serialize"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Deserialize a path",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"start\": { \"x\": 5, \"y\": 5 },\n    \"data\": \"QoA=\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/serialization/path/deserialize",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "serialization",
+                                "path",
+                                "deserialize"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Serialize obstacles",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"obstacles\": [\n        { \"x\": 2, \"y\": 3 },\n        { \"x\": 0, \"y\": 2 }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/serialization/obstacles/serialize",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "serialization",
+                                "obstacles",
+                                "serialize"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Deserialize obstacles",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"data\": \"AAQCAA==\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/serialization/obstacles/deserialize",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "serialization",
+                                "obstacles",
+                                "deserialize"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Metadata",
+            "item": [
+                {
+                    "name": "Get available algorithms",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/metadata/algorithms",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "metadata", "algorithms"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Server statistics",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/metadata/stats",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "metadata", "stats"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjU1MTZhNzA3LWFhOTItNDc0NS05N2FkLTM3MmNlMzUzZTIyOCIsImlhdCI6MTc3MjQwMDAxNCwiZXhwIjoxNzczMDA0ODE0fQ.P2gTtqR_EkLKuOfq8_96AwnkwDeKZsWxKJ9VP5b8LoA",
+                "type": "string"
+            }
+        ]
+    },
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [""]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [""]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000",
+            "type": "default"
+        }
+    ]
 }
