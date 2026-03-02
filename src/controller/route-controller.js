@@ -6,25 +6,31 @@ import service from '../service/route-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 import { authMiddleware } from '../middleware/auth-middleware.js';
 
+import { withTracking } from '../middleware/tracking-middleware.js';
+
 const router = express.Router({ mergeParams: true });
 
 router.use(authMiddleware);
 
-router.get('/', validationMiddleware(null, NestedMapIdParam), listRoutes);
+router.get(
+    '/',
+    validationMiddleware(null, NestedMapIdParam),
+    withTracking(listRoutes),
+);
 router.get(
     '/:routeId',
     validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam.shape)),
-    getRouteById,
+    withTracking(getRouteById),
 );
 router.post(
     '/',
     validationMiddleware(CreateRouteBody, NestedMapIdParam),
-    createRoute,
+    withTracking(createRoute),
 );
 router.delete(
     '/:routeId',
     validationMiddleware(null, NestedMapIdParam.extend(RouteIdParam.shape)),
-    deleteRoute,
+    withTracking(deleteRoute),
 );
 
 export default router;

@@ -4,9 +4,11 @@ import express from 'express';
 import service from '../service/auth-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 
+import { withTracking } from '../middleware/tracking-middleware.js';
+
 const router = express.Router();
 
-router.post('/login', validationMiddleware(LoginBody), login);
+router.post('/login', validationMiddleware(LoginBody), withTracking(login));
 
 export default router;
 

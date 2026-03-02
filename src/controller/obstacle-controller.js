@@ -6,13 +6,19 @@ import service from '../service/obstacle-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 import { authMiddleware } from '../middleware/auth-middleware.js';
 
+import { withTracking } from '../middleware/tracking-middleware.js';
+
 const router = express.Router({ mergeParams: true });
 
 router.use(authMiddleware);
 router.use(validationMiddleware(null, NestedMapIdParam));
 
-router.get('/', getObstacles);
-router.put('/', validationMiddleware(UpdateObstaclesBody), updateObstacles);
+router.get('/', withTracking(getObstacles));
+router.put(
+    '/',
+    validationMiddleware(UpdateObstaclesBody),
+    withTracking(updateObstacles),
+);
 
 export default router;
 

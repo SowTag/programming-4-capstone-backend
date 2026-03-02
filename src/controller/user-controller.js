@@ -5,15 +5,21 @@ import express from 'express';
 import service from '../service/user-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
 
+import { withTracking } from '../middleware/tracking-middleware.js';
+
 const router = express.Router();
 
-router.get('/me', authMiddleware, getOwnUser);
-router.post('/', validationMiddleware(CreateUserBody), createUser);
+router.get('/me', authMiddleware, withTracking(getOwnUser));
+router.post(
+    '/',
+    validationMiddleware(CreateUserBody),
+    withTracking(createUser),
+);
 router.put(
     '/me',
     authMiddleware,
     validationMiddleware(UpdateUserBody),
-    updateUser,
+    withTracking(updateUser),
 );
 
 export default router;

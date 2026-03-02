@@ -13,30 +13,32 @@ import {
     serializePath,
 } from '../utils/pathfinding-serialization-utils.js';
 
+import { withTracking } from '../middleware/tracking-middleware.js';
+
 const router = express.Router();
 
 router.post(
     '/obstacles/serialize',
     validationMiddleware(SerializeObstaclesBody),
-    serializeObstaclesHandler,
+    withTracking(serializeObstaclesHandler),
 );
 
 router.post(
     '/obstacles/deserialize',
     validationMiddleware(DeserializeObstaclesBody),
-    deserializeObstaclesHandler,
+    withTracking(deserializeObstaclesHandler),
 );
 
 router.post(
     '/path/serialize',
     validationMiddleware(SerializePathBody),
-    serializePathHandler,
+    withTracking(serializePathHandler),
 );
 
 router.post(
     '/path/deserialize',
     validationMiddleware(DeserializePathBody),
-    deserializePathHandler,
+    withTracking(deserializePathHandler),
 );
 
 function bufferToBase64(buf) {

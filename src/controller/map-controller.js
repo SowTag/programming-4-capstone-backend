@@ -12,26 +12,35 @@ import validationMiddleware from '../middleware/validation-middleware.js';
 const router = express.Router();
 
 import { authMiddleware } from '../middleware/auth-middleware.js';
+import { withTracking } from '../middleware/tracking-middleware.js';
 
 router.use(authMiddleware);
 
-router.get('/', listMaps);
+router.get('/', withTracking(listMaps));
 router.get(
     '/:id',
     validationMiddleware(null, MapIdParam, MapVersionQuery),
-    getMapById,
+    withTracking(getMapById),
 );
 router.get(
     '/:id/versions/:version',
     validationMiddleware(null, MapIdParam),
-    getMapByVersion,
+    withTracking(getMapByVersion),
 );
 
-router.post('/', validationMiddleware(CreateMapBody), createMap);
+router.post('/', validationMiddleware(CreateMapBody), withTracking(createMap));
 
-router.put('/:id', validationMiddleware(UpdateMapBody, MapIdParam), updateMap);
+router.put(
+    '/:id',
+    validationMiddleware(UpdateMapBody, MapIdParam),
+    withTracking(updateMap),
+);
 
-router.delete('/:id', validationMiddleware(null, MapIdParam), deleteMap);
+router.delete(
+    '/:id',
+    validationMiddleware(null, MapIdParam),
+    withTracking(deleteMap),
+);
 
 export default router;
 
