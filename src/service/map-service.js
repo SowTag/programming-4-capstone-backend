@@ -1,46 +1,30 @@
 import * as Result from '../utils/result.js';
-import {
-    MapsRepository,
-    ObstaclesRepository,
-    WaypointsRepository,
-} from '../repository/main-repository.js';
-import { toMapDto } from '../mappers/map-mapper.js';
-import { makeCrudService } from './crud-operations.js';
+import { Map, MapVersion } from '../repository/main-repository.js';
+import { toMapDto, toMapListDto } from '../mappers/map-mapper.js';
 
 /* eslint-disable sort-keys */
-const baseCrud = makeCrudService({
-    repository: MapsRepository,
-    toDto: toMapDto,
-    entityName: 'map',
-    toDbRecord: data => ({
-        name: data.name,
-        width: data.dimensions.width,
-        height: data.dimensions.height,
-    }),
-    includes: [ObstaclesRepository, WaypointsRepository],
-});
 
-const createMap = async createMapRequest => {
+const createMap = async (userId, createMapRequest) => {
     try {
-        const map = await MapsRepository.create({
+        const map = await Map.create({
             name: createMapRequest.name,
-            width: createMapRequest.dimensions.width,
-            height: createMapRequest.dimensions.height,
+            width: createMapRequest.width,
+            height: createMapRequest.height,
+            userId,
         });
 
-        const obstacles = (createMapRequest.obstacles || []).map(obstacle => ({
-            x: obstacle.x,
-            y: obstacle.y,
-            size: obstacle.size ?? 1,
-            map_id: map.id,
-        }));
+        await MapVersion.create({
+            mapId: map.id,
+            version: 1,
+            obstacles: Buffer.alloc(
+                Math.ceil(
+                    (createMapRequest.width * createMapRequest.height) / 8,
+                ),
+            ),
+        });
 
-        if (obstacles.length > 0) {
-            await ObstaclesRepository.bulkCreate(obstacles);
-        }
-
-        const created = await MapsRepository.findByPk(map.id, {
-            include: [ObstaclesRepository, WaypointsRepository],
+        const created = await Map.findByPk(map.id, {
+            include: [MapVersion],
         });
 
         return Result.ok(toMapDto(created), 201);
@@ -49,38 +33,71 @@ const createMap = async createMapRequest => {
     }
 };
 
-const listMaps = baseCrud.listAll;
-
-const getMapById = baseCrud.getById;
-
-const updateMap = async (id, map) => {
+const listMaps = async userId => {
     try {
-        const existing = await MapsRepository.findByPk(id);
+        const maps = await Map.findAll({
+            where: { userId },
+        });
+        return Result.ok(maps.map(toMapListDto));
+    } catch (_err) {
+        return Result.fail(500, 'map_list_failed', 'Failed to list maps');
+    }
+};
+
+const getMapById = async (id, userId, version) => {
+    try {
+        const includeOptions = {
+            model: MapVersion,
+        };
+
+        if (version) {
+            includeOptions.where = { version };
+        }
+
+        const map = await Map.findOne({
+            where: { id, userId },
+            include: [includeOptions],
+            order: [[MapVersion, 'version', 'DESC']],
+        });
+
+        if (!map) {
+            return Result.fail(404, 'map_not_found', 'Map not found');
+        }
+
+        const dto = toMapDto(map);
+        if (map.MapVersions && map.MapVersions.length > 0) {
+            // eslint-disable-next-line prefer-destructuring
+            const latestVersion = map.MapVersions[0];
+            dto.version = latestVersion.version;
+            dto.obstacles = latestVersion.obstacles
+                ? latestVersion.obstacles.toString('base64')
+                : null;
+        }
+
+        return Result.ok(dto);
+    } catch (_err) {
+        return Result.fail(500, 'map_fetch_failed', 'Failed to fetch map');
+    }
+};
+
+const updateMap = async (id, userId, mapData) => {
+    try {
+        const existing = await Map.findOne({
+            where: { id, userId },
+        });
+
         if (!existing) {
             return Result.fail(404, 'map_not_found', 'Map not found');
         }
 
         await existing.update({
-            name: map.name,
-            width: map.dimensions.width,
-            height: map.dimensions.height,
+            name: mapData.name,
         });
 
-        await ObstaclesRepository.destroy({ where: { map_id: id } });
-
-        const obstacles = (map.obstacles || []).map(obstacle => ({
-            x: obstacle.x,
-            y: obstacle.y,
-            size: obstacle.size ?? 1,
-            map_id: id,
-        }));
-
-        if (obstacles.length > 0) {
-            await ObstaclesRepository.bulkCreate(obstacles);
-        }
-
-        const updated = await MapsRepository.findByPk(id, {
-            include: [ObstaclesRepository, WaypointsRepository],
+        const updated = await Map.findOne({
+            where: { id, userId },
+            include: [MapVersion],
+            order: [[MapVersion, 'version', 'DESC']],
         });
 
         return Result.ok(toMapDto(updated));
@@ -89,16 +106,17 @@ const updateMap = async (id, map) => {
     }
 };
 
-const deleteMap = async id => {
+const deleteMap = async (id, userId) => {
     try {
-        const existing = await MapsRepository.findByPk(id);
+        const existing = await Map.findOne({
+            where: { id, userId },
+        });
+
         if (!existing) {
             return Result.fail(404, 'map_not_found', 'Map not found');
         }
 
-        await ObstaclesRepository.destroy({ where: { map_id: id } });
-        await WaypointsRepository.destroy({ where: { map_id: id } });
-        await MapsRepository.destroy({ where: { id } });
+        await existing.destroy();
 
         return Result.ok(null, 204);
     } catch (_err) {
@@ -108,7 +126,7 @@ const deleteMap = async id => {
 
 const validateMapId = mapId => {
     return new Promise((resolve, reject) => {
-        MapsRepository.findByPk(mapId)
+        Map.findByPk(mapId)
             .then(existingMap => {
                 if (existingMap) {
                     resolve('The map ID exists in the database.');

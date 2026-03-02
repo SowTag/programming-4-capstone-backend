@@ -1,164 +1,211 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 /* eslint-disable sort-keys */
-const mockCreate = jest.fn();
-const mockFindByPk = jest.fn();
-const mockFindAll = jest.fn();
-const mockDestroy = jest.fn();
+const mockMapFindOne = jest.fn();
+const mockMapVersionFindAll = jest.fn();
+const mockMapVersionFindOne = jest.fn();
+const mockMapVersionCreate = jest.fn();
 
 jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
-    MapsRepository: { findByPk: jest.fn() },
-    ObstaclesRepository: {
-        create: mockCreate,
-        findByPk: mockFindByPk,
-        findAll: mockFindAll,
-        destroy: mockDestroy,
+    Map: {
+        findOne: mockMapFindOne,
     },
-    WaypointsRepository: {},
-    RoutesRepository: {},
-    UsersRepository: {},
+    MapVersion: {
+        findAll: mockMapVersionFindAll,
+        findOne: mockMapVersionFindOne,
+        create: mockMapVersionCreate,
+    },
 }));
 
 const obstacleService = await import('../../src/service/obstacle-service.js');
-const { MapsRepository } =
-    await import('../../src/repository/main-repository.js');
 
 describe('obstacle-service', () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
 
-    describe('createObstacle', () => {
-        it('should create obstacle when map exists', async () => {
-            MapsRepository.findByPk.mockResolvedValue({ id: 1 });
-            mockCreate.mockResolvedValue({
-                id: 1,
-                map_id: 1,
-                x: 2,
-                y: 3,
-                size: 1,
-                createdAt: '2026',
-            });
+    describe('getObstacles', () => {
+        it('should return base64 obstacles for latest version', async () => {
+            mockMapFindOne.mockResolvedValue({ id: 'map-1' });
+            mockMapVersionFindAll.mockResolvedValue([
+                {
+                    version: 2,
+                    obstacles: Buffer.from([0b00000101]),
+                },
+            ]);
 
-            const result = await obstacleService.createObstacle({
-                mapId: 1,
-                position: { x: 2, y: 3 },
-                size: 1,
-            });
+            const result = await obstacleService.getObstacles(
+                'map-1',
+                'user-1',
+            );
 
             expect(result.ok).toBe(true);
-            expect(result.status).toBe(201);
+            expect(result.data.version).toBe(2);
+            expect(result.data.obstacles).toBe(
+                Buffer.from([0b00000101]).toString('base64'),
+            );
+
+            expect(mockMapVersionFindAll).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { mapId: 'map-1' },
+                    order: [['version', 'DESC']],
+                    limit: 1,
+                }),
+            );
+        });
+
+        it('should return obstacles for a specific version', async () => {
+            mockMapFindOne.mockResolvedValue({ id: 'map-1' });
+            mockMapVersionFindAll.mockResolvedValue([
+                {
+                    version: 1,
+                    obstacles: Buffer.from([0b00000001]),
+                },
+            ]);
+
+            const result = await obstacleService.getObstacles(
+                'map-1',
+                'user-1',
+                1,
+            );
+
+            expect(result.ok).toBe(true);
+            expect(result.data.version).toBe(1);
+
+            expect(mockMapVersionFindAll).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { mapId: 'map-1', version: 1 },
+                }),
+            );
         });
 
         it('should return 404 when map not found', async () => {
-            MapsRepository.findByPk.mockResolvedValue(null);
+            mockMapFindOne.mockResolvedValue(null);
 
-            const result = await obstacleService.createObstacle({
-                mapId: 999,
-                position: { x: 0, y: 0 },
-                size: 1,
-            });
-
-            expect(result.ok).toBe(false);
-            expect(result.status).toBe(404);
-        });
-    });
-
-    describe('getObstacleById', () => {
-        it('should return obstacle when found', async () => {
-            mockFindByPk.mockResolvedValue({
-                id: 1,
-                map_id: 1,
-                x: 2,
-                y: 3,
-                size: 1,
-            });
-
-            const result = await obstacleService.getObstacleById(1);
-
-            expect(result.ok).toBe(true);
-        });
-
-        it('should return 404 when not found', async () => {
-            mockFindByPk.mockResolvedValue(null);
-
-            const result = await obstacleService.getObstacleById(999);
+            const result = await obstacleService.getObstacles(
+                'map-999',
+                'user-1',
+            );
 
             expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
+            expect(result.error.code).toBe('map_not_found');
+        });
+
+        it('should return 404 when version not found', async () => {
+            mockMapFindOne.mockResolvedValue({ id: 'map-1' });
+            mockMapVersionFindAll.mockResolvedValue([]);
+
+            const result = await obstacleService.getObstacles(
+                'map-1',
+                'user-1',
+                99,
+            );
+
+            expect(result.ok).toBe(false);
+            expect(result.status).toBe(404);
+            expect(result.error.code).toBe('version_not_found');
         });
     });
 
-    describe('listObstacles', () => {
-        it('should list all obstacles', async () => {
-            mockFindAll.mockResolvedValue([
-                { id: 1, map_id: 1, x: 0, y: 0, size: 1 },
-            ]);
+    describe('updateObstacles', () => {
+        it('should create a new MapVersion with incremented version', async () => {
+            // 4x4 grid → ceil(16/8) = 2 bytes
+            const buf = Buffer.alloc(2);
+            buf[0] = 0b00000101;
+            const base64 = buf.toString('base64');
 
-            const result = await obstacleService.listObstacles();
+            mockMapFindOne.mockResolvedValue({
+                id: 'map-1',
+                width: 4,
+                height: 4,
+            });
+            mockMapVersionFindOne.mockResolvedValue({ version: 1 });
+            mockMapVersionCreate.mockResolvedValue({
+                version: 2,
+                obstacles: buf,
+            });
+
+            const result = await obstacleService.updateObstacles(
+                'map-1',
+                'user-1',
+                base64,
+            );
 
             expect(result.ok).toBe(true);
-        });
+            expect(result.status).toBe(201);
+            expect(result.data.version).toBe(2);
+            expect(result.data.obstacles).toBe(base64);
 
-        it('should filter by mapId', async () => {
-            mockFindAll.mockResolvedValue([]);
-
-            const result = await obstacleService.listObstacles(1);
-
-            expect(mockFindAll).toHaveBeenCalledWith(
+            expect(mockMapVersionCreate).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { map_id: 1 },
+                    mapId: 'map-1',
+                    version: 2,
+                    obstacles: buf,
                 }),
             );
-            expect(result.ok).toBe(true);
-        });
-    });
-
-    describe('updateObstacle', () => {
-        it('should update existing obstacle', async () => {
-            const existing = {
-                id: 1,
-                map_id: 1,
-                x: 0,
-                y: 0,
-                size: 1,
-                update: jest.fn().mockResolvedValue(true),
-            };
-            mockFindByPk.mockResolvedValue(existing);
-            MapsRepository.findByPk.mockResolvedValue({ id: 1 });
-
-            const result = await obstacleService.updateObstacle(1, {
-                mapId: 1,
-                position: { x: 5, y: 5 },
-                size: 2,
-            });
-
-            expect(result.ok).toBe(true);
         });
 
-        it('should return 404 when obstacle not found', async () => {
-            mockFindByPk.mockResolvedValue(null);
+        it('should create version 1 when no versions exist', async () => {
+            const buf = Buffer.alloc(2);
+            const base64 = buf.toString('base64');
 
-            const result = await obstacleService.updateObstacle(999, {
-                mapId: 1,
-                position: { x: 0, y: 0 },
-                size: 1,
+            mockMapFindOne.mockResolvedValue({
+                id: 'map-1',
+                width: 4,
+                height: 4,
             });
+            mockMapVersionFindOne.mockResolvedValue(null);
+            mockMapVersionCreate.mockResolvedValue({
+                version: 1,
+                obstacles: buf,
+            });
+
+            const result = await obstacleService.updateObstacles(
+                'map-1',
+                'user-1',
+                base64,
+            );
+
+            expect(result.ok).toBe(true);
+            expect(result.data.version).toBe(1);
+        });
+
+        it('should return 404 when map not found', async () => {
+            const base64 = Buffer.alloc(1).toString('base64');
+
+            mockMapFindOne.mockResolvedValue(null);
+
+            const result = await obstacleService.updateObstacles(
+                'map-999',
+                'user-1',
+                base64,
+            );
 
             expect(result.ok).toBe(false);
             expect(result.status).toBe(404);
         });
-    });
 
-    describe('deleteObstacle', () => {
-        it('should delete existing obstacle', async () => {
-            mockFindByPk.mockResolvedValue({ id: 1 });
-            mockDestroy.mockResolvedValue(1);
+        it('should return 400 when buffer size does not match grid dimensions', async () => {
+            // 4x4 grid expects 2 bytes, but we send 3
+            const buf = Buffer.alloc(3);
+            const base64 = buf.toString('base64');
 
-            const result = await obstacleService.deleteObstacle(1);
+            mockMapFindOne.mockResolvedValue({
+                id: 'map-1',
+                width: 4,
+                height: 4,
+            });
 
-            expect(result.ok).toBe(true);
-            expect(result.status).toBe(204);
+            const result = await obstacleService.updateObstacles(
+                'map-1',
+                'user-1',
+                base64,
+            );
+
+            expect(result.ok).toBe(false);
+            expect(result.status).toBe(400);
+            expect(result.error.code).toBe('invalid_obstacle_size');
         });
     });
 });

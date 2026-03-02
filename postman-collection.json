@@ -1,482 +1,603 @@
 {
-    "info": {
-        "_postman_id": "f96a4187-a7f2-428e-a903-76a87ec57a59",
-        "name": "Pathfinder API",
-        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-    },
-    "item": [
-        {
-            "name": "Maps",
-            "item": [
-                {
-                    "name": "Create Map",
-                    "request": {
-                        "method": "POST",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"name\": \"Test map\",\n  \"dimensions\": {\n    \"height\": 100,\n    \"width\": 200\n  },\n  \"obstacles\": [\n    {\n      \"x\": 10,\n      \"y\": 20\n    }\n  ]\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/maps",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["maps"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get Map by ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/maps/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["maps", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Update Map",
-                    "request": {
-                        "method": "PUT",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"name\": \"Test map 1, updated\",\n  \"dimensions\": {\n    \"height\": 150,\n    \"width\": 250\n  },\n  \"obstacles\": []\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/maps/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["maps", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Delete Map",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/maps/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["maps", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                }
-            ]
-        },
-        {
-            "name": "Obstacles",
-            "item": [
-                {
-                    "name": "Create Obstacle",
-                    "request": {
-                        "method": "POST",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"mapId\": 1,\n  \"position\": {\n    \"x\": 50,\n    \"y\": 50\n  },\n  \"size\": 10\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/obstacles",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["obstacles"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get Obstacle by ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/obstacles/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["obstacles", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Update Obstacle",
-                    "request": {
-                        "method": "PUT",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"mapId\": 1,\n  \"position\": {\n    \"x\": 60,\n    \"y\": 60\n  },\n  \"size\": 15\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/obstacles/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["obstacles", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Delete Obstacle",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/obstacles/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["obstacles", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                }
-            ]
-        },
-        {
-            "name": "Routes",
-            "item": [
-                {
-                    "name": "Create Route",
-                    "request": {
-                        "method": "POST",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"mapId\": 1,\n  \"start\": {\n    \"x\": 0,\n    \"y\": 0\n  },\n  \"end\": {\n    \"x\": 100,\n    \"y\": 100\n  },\n  \"distance\": 500\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/routes",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["routes"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get Route by ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/routes/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["routes", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Delete Route",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/routes/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["routes", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                }
-            ]
-        },
-        {
-            "name": "Users",
-            "item": [
-                {
-                    "name": "List Users",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/users",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["users"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Create User",
-                    "request": {
-                        "method": "POST",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"username\": \"someone\",\n  \"email\": \"someonesmail@example.com\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/users",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["users"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get User by ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/users/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["users", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Update User",
-                    "request": {
-                        "method": "PUT",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"username\": \"someone-newusername\",\n  \"email\": \"someonesnewmail@example.com\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/users/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["users", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Delete User",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/users/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["users", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                }
-            ]
-        },
-        {
-            "name": "Waypoints",
-            "item": [
-                {
-                    "name": "Create Waypoint",
-                    "request": {
-                        "method": "POST",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"mapId\": 1,\n  \"position\": {\n    \"x\": 10,\n    \"y\": 10\n  },\n  \"name\": \"Start Point\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/waypoints",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["waypoints"]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Get Waypoint by ID",
-                    "request": {
-                        "method": "GET",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/waypoints/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["waypoints", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Update Waypoint",
-                    "request": {
-                        "method": "PUT",
-                        "header": [],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n  \"mapId\": 1,\n  \"position\": {\n    \"x\": 20,\n    \"y\": 20\n  },\n  \"name\": \"Moved Point\"\n}",
-                            "options": {
-                                "raw": {
-                                    "language": "json"
-                                }
-                            }
-                        },
-                        "url": {
-                            "raw": "{{baseUrl}}/waypoints/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["waypoints", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                },
-                {
-                    "name": "Delete Waypoint",
-                    "request": {
-                        "method": "DELETE",
-                        "header": [],
-                        "url": {
-                            "raw": "{{baseUrl}}/waypoints/:id",
-                            "host": ["{{baseUrl}}"],
-                            "path": ["waypoints", ":id"],
-                            "variable": [
-                                {
-                                    "key": "id",
-                                    "value": "1"
-                                }
-                            ]
-                        }
-                    },
-                    "response": []
-                }
-            ]
-        }
-    ],
-    "event": [
-        {
-            "listen": "prerequest",
-            "script": {
-                "type": "text/javascript",
-                "exec": [""]
-            }
-        },
-        {
-            "listen": "test",
-            "script": {
-                "type": "text/javascript",
-                "exec": [""]
-            }
-        }
-    ],
-    "variable": [
-        {
-            "key": "baseUrl",
-            "value": "http://localhost:3000/api",
-            "type": "string"
-        }
-    ]
+	"info": {
+		"_postman_id": "8ca61e25-4866-46a2-b887-f68963e2da24",
+		"name": "Pathfinder API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Log in",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"maddock\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create a user",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{$randomUserName}}\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update the current user",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"Garry.Erdman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get the current user",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Maps",
+			"item": [
+				{
+					"name": "Get own maps",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maps",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a map by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create a map",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"{{$randomCompanyName}}\",\n    \"width\": 10,\n    \"height\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maps",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update a map",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"{{$randomCompanyName}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1ab260ff-65f6-457a-adab-fd73b1794e6b"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete a map",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "",
+								"value": "",
+								"type": "default"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "b1bdf72b-b8ff-449c-aec6-3a514c61706e"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Routes",
+			"item": [
+				{
+					"name": "Get routes for a map",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id/routes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id",
+								"routes"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get a specific route for a map",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id/routes/:routeId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id",
+								"routes",
+								":routeId"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								},
+								{
+									"key": "routeId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create a route and pathfind",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"algorithm\": \"A_STAR\",\n    \"distanceMetric\": \"TAXICAB\",\n    \"engine\": \"NODEJS\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id/routes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id",
+								"routes"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get ongoing route calculation jobs",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"start\": {\n        \"x\": 0,\n        \"y\": 0\n    },\n    \"end\": {\n        \"x\": 0,\n        \"y\": 0\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maps/:id/routes/jobs/:jobId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maps",
+								":id",
+								"routes",
+								"jobs",
+								":jobId"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "518ebe36-4aed-46b5-b96d-f5c29b3579fa"
+								},
+								{
+									"key": "jobId",
+									"value": "f3b3a855-ec2b-4e28-84be-eb5810bb47a6"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Serialization utilities",
+			"item": [
+				{
+					"name": "Serialize a path",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"path\": [\n        { \"x\": 0, \"y\": 0 },\n        { \"x\": 1, \"y\": 0 },\n        { \"x\": 1, \"y\": 1 },\n        { \"x\": 0, \"y\": 1 }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/serialization/path/serialize",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"serialization",
+								"path",
+								"serialize"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deserialize a path",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"start\": { \"x\": 5, \"y\": 5 },\n    \"data\": \"QoA=\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/serialization/path/deserialize",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"serialization",
+								"path",
+								"deserialize"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Serialize obstacles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"obstacles\": [\n        { \"x\": 2, \"y\": 3 },\n        { \"x\": 0, \"y\": 2 }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/serialization/obstacles/serialize",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"serialization",
+								"obstacles",
+								"serialize"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deserialize obstacles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"width\": 5,\n    \"height\": 5,\n    \"data\": \"AAQCAA==\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/serialization/obstacles/deserialize",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"serialization",
+								"obstacles",
+								"deserialize"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Metadata",
+			"item": [
+				{
+					"name": "Get available algorithms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/metadata/algorithms",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"metadata",
+								"algorithms"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Server statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/metadata/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"metadata",
+								"stats"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjU1MTZhNzA3LWFhOTItNDc0NS05N2FkLTM3MmNlMzUzZTIyOCIsImlhdCI6MTc3MjQwMDAxNCwiZXhwIjoxNzczMDA0ODE0fQ.P2gTtqR_EkLKuOfq8_96AwnkwDeKZsWxKJ9VP5b8LoA",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "default"
+		}
+	]
 }
