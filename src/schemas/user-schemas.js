@@ -1,16 +1,22 @@
 import { z } from 'zod';
 
 /* eslint-disable sort-keys */
-const CreateUpdateUserBody = z
+const CreateUserBody = z
     .object({
         username: z.string().nonempty(),
-        email: z.email(),
+        password: z.string().nonempty(),
+    })
+    .strict();
+
+const UpdateUserBody = z
+    .object({
+        username: z.string().nonempty(),
     })
     .strict();
 
 const UserIdParam = z.object({
-    id: z.coerce.number().int().positive(),
+    id: z.uuid(),
 });
 /* eslint-enable sort-keys */
 
-export { CreateUpdateUserBody, UserIdParam };
+export { CreateUserBody, UpdateUserBody, UserIdParam };

@@ -1,33 +1,74 @@
-import { UsersRepository } from '../repository/main-repository.js';
+/* eslint-disable sort-keys */
+import * as Result from '../utils/result.js';
+import { User } from '../repository/main-repository.js';
+import bcrypt from 'bcrypt';
 import { toUserDto } from '../mappers/user-mapper.js';
-import { makeCrudService } from './crud-operations.js';
 
-const crud = makeCrudService({
-    entityName: 'user',
-    repository: UsersRepository,
-    toDbRecord: data => ({
-        email: data.email,
-        username: data.username,
-    }),
-    toDto: toUserDto,
-});
+const SALT_ROUNDS = 10;
 
-const createUser = async createUserRequest => crud.create(createUserRequest);
+const createUser = async createUserRequest => {
+    try {
+        const hashedPassword = await bcrypt.hash(
+            createUserRequest.password,
+            SALT_ROUNDS,
+        );
 
-const listUsers = async () => crud.listAll();
+        const user = await User.create({
+            username: createUserRequest.username,
+            password: hashedPassword,
+        });
 
-const getUserById = crud.getById;
+        return Result.ok(toUserDto(user), 201);
+    } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return Result.fail(409, 'username_taken', 'Username taken');
+        }
+        console.error('Create user error:', error);
+        return Result.fail(500, 'internal_error', 'Internal server error');
+    }
+};
 
-const updateUser = crud.update;
+const getUserById = async id => {
+    try {
+        const user = await User.findByPk(id);
 
-const deleteUser = crud.remove;
+        if (!user) {
+            return Result.fail(404, 'user_not_found', `user ${id} not found`);
+        }
+
+        return Result.ok(toUserDto(user), 200);
+    } catch (error) {
+        console.error('Get user error:', error);
+        return Result.fail(500, 'internal_error', 'Internal server error');
+    }
+};
+
+const updateUser = async (id, updateUserRequest) => {
+    try {
+        const user = await User.findByPk(id);
+
+        if (!user) {
+            return Result.fail(404, 'user_not_found', `user ${id} not found`);
+        }
+
+        await user.update({
+            username: updateUserRequest.username,
+        });
+
+        return Result.ok(toUserDto(user), 200);
+    } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return Result.fail(409, 'username_taken', 'Username taken');
+        }
+        console.error('Update user error:', error);
+        return Result.fail(500, 'internal_error', 'Internal server error');
+    }
+};
 
 export default {
     createUser,
-    deleteUser,
     getUserById,
-    listUsers,
     updateUser,
 };
 
-export { createUser, deleteUser, getUserById, listUsers, updateUser };
+export { createUser, getUserById, updateUser };

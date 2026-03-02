@@ -16,7 +16,12 @@ const validate = (key, schema, req) => {
     );
 
     if (result.success) {
-        req[key] = result.data;
+        Object.defineProperty(req, key, {
+            configurable: true,
+            enumerable: true,
+            value: result.data,
+            writable: true,
+        });
         return null;
     }
 
