@@ -1,5 +1,37 @@
 /* eslint-disable sort-keys */
+
+/**
+ * @template T
+ * @typedef {{ ok: true, status: number, data: T }} Ok
+ */
+
+/**
+ * @template E
+ * @typedef {{ ok: false, status: number, error: any }} Fail
+ */
+
+/**
+ * @template T
+ * @template E
+ * @typedef {Ok<T> | Fail<E>} Result
+ */
+
+/**
+ * @template T
+ * @param {T} data
+ * @param {number} [status=200]
+ * @returns {Ok<T>}
+ */
 const ok = (data, status = 200) => ({ ok: true, status, data });
+
+/**
+ * @template E
+ * @param {number} status
+ * @param {string} code
+ * @param {string} message
+ * @param {E} [details=null]
+ * @returns {Fail<E>}
+ */
 const fail = (status, code, message, details = null) => ({
     error: { code, details, message },
     ok: false,
