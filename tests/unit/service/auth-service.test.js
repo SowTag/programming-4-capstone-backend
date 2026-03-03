@@ -13,7 +13,7 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     },
 }));
 
-const authService = await import('../../src/service/auth-service.js');
+const authService = await import('../../../src/service/auth-service.js');
 
 describe('auth-service', () => {
     beforeEach(() => {

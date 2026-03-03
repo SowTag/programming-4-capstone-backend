@@ -7,7 +7,7 @@ import {
     mapToResponse,
     ok,
     tryCatch,
-} from '../../src/utils/result.js';
+} from '../../../src/utils/result.js';
 
 /* eslint-disable sort-keys */
 

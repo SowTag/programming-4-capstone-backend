@@ -21,7 +21,7 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     },
 }));
 
-const mapService = await import('../../src/service/map-service.js');
+const mapService = await import('../../../src/service/map-service.js');
 
 describe('map-service', () => {
     beforeEach(() => {

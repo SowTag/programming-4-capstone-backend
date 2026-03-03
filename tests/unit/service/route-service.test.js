@@ -19,7 +19,7 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     Waypoint: {},
 }));
 
-const routeService = await import('../../src/service/route-service.js');
+const routeService = await import('../../../src/service/route-service.js');
 
 describe('route-service', () => {
     beforeEach(() => {

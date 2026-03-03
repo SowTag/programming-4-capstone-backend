@@ -25,7 +25,7 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
 }));
 
 const { findPath, validatePoints, traverseMap, optimizePath, validateStops } =
-    await import('../../src/service/legacy-pathfinding-service.js');
+    await import('../../../src/service/legacy-pathfinding-service.js');
 
 describe('pathfinding-service', () => {
     beforeEach(() => {
