@@ -6,6 +6,12 @@ import {
     RouteStatistics,
     Waypoint,
 } from '../repository/main-repository.js';
+import { createWorkerPool } from './worker-pool.js'
+
+const workerPool = createWorkerPool({
+    size: 4,
+    workerPath: './src/worker/pathfinding-worker.js',
+});
 
 const createRoute = async (mapId, _createRouteRequest) => {
     try {
