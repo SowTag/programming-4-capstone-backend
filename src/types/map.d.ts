@@ -1,3 +1,1 @@
-export type MapPathfindingPayload = {
-
-}
+export type MapPathfindingPayload = {};

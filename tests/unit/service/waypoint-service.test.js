@@ -19,7 +19,8 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     UsersRepository: {},
 }));
 
-const waypointService = await import('../../../src/service/waypoint-service.js');
+const waypointService =
+    await import('../../../src/service/waypoint-service.js');
 const { MapsRepository } =
     await import('../../../src/repository/main-repository.js');
 
