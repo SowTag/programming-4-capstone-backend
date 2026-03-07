@@ -6,7 +6,9 @@ import {
     RouteStatistics,
     Waypoint,
 } from '../repository/main-repository.js';
-import { createWorkerPool } from './worker-pool.js'
+import { createWorkerPool, submitJob } from './worker-pool.js';
+import { randomUUID } from 'node:crypto';
+import timers from 'node:timers/promises';
 
 const workerPool = createWorkerPool({
     size: 4,
@@ -28,12 +30,83 @@ const createRoute = async (mapId, _createRouteRequest) => {
             return Result.fail(500, 'map_no_versions', 'Map has no versions');
         }
 
-        // eslint-disable-next-line no-underscore-dangle
-        const _mapVersionId = map.MapVersions[0].id;
+        const [activeVersion] = map.MapVersions;
+        const mapVersionId = activeVersion.id;
 
-        // Stub implementation returning 202
-        // TODO Eventually this will add to a worker pool queue
-        return Result.ok(null, 202);
+        const isOutOfBounds = p =>
+            p.x < 0 || p.x >= map.width || p.y < 0 || p.y >= map.height;
+
+        if (isOutOfBounds(_createRouteRequest.start)) {
+            return Result.fail(
+                400,
+                'out_of_bounds',
+                'Start point is outside the map area',
+            );
+        }
+        if (isOutOfBounds(_createRouteRequest.end)) {
+            return Result.fail(
+                400,
+                'out_of_bounds',
+                'End point is outside the map area',
+            );
+        }
+
+        const waypoints = _createRouteRequest.waypoints || [];
+        if (waypoints.some(isOutOfBounds)) {
+            return Result.fail(
+                400,
+                'out_of_bounds',
+                'One or more waypoints are outside the map area',
+            );
+        }
+
+        const jobId = randomUUID();
+        const scheduledTimestamp = Date.now();
+
+        const obstaclesArrayBuffer = activeVersion.obstacles
+            ? new Uint8Array(activeVersion.obstacles).buffer
+            : null;
+        const transferList = obstaclesArrayBuffer
+            ? [obstaclesArrayBuffer]
+            : null;
+
+        const job = {
+            id: jobId,
+            mapId,
+            request: {
+                ..._createRouteRequest,
+                mapHeight: map.height,
+                mapWidth: map.width,
+                obstacles: obstaclesArrayBuffer,
+            },
+            scheduledTimestamp,
+            transferList,
+            versionId: mapVersionId,
+        };
+
+        workerPool.events.once(`job_done_${jobId}`, result => {
+            console.log(
+                `[DATABASE CALLBACK] - Job ${jobId} complete. Saving result to db:`,
+                result,
+            );
+        });
+
+        submitJob(workerPool, job);
+
+        const jobDonePromise = new Promise(resolve => {
+            workerPool.events.once(`job_done_${jobId}`, result => {
+                resolve(Result.ok({ message: result, success: true }));
+            });
+        });
+
+        const timeoutPromise = timers.setTimeout(3000).then(() => {
+            return Result.ok(
+                { message: 'Job is running in background', success: true },
+                202,
+            );
+        });
+
+        return await Promise.race([jobDonePromise, timeoutPromise]);
     } catch (_err) {
         return Result.fail(
             500,
