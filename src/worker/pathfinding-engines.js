@@ -1,7 +1,10 @@
 import debugLib from 'debug';
 import { astar } from '../algorithm/nodejs/astar.js';
+import { dijkstra } from '../algorithm/nodejs/dijkstra.js';
 import {
+    chebyshev,
     euclidean,
+    octile,
     taxicab,
     uniformCost,
 } from '../algorithm/nodejs/metrics.js';
@@ -32,6 +35,21 @@ const debug = debugLib('app:pathfinding-engines');
 export const ENGINES = Object.freeze({
     nodejs: {
         astar: {
+            chebyshev: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    true,
+                );
+                return astar(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    uniformCost,
+                    chebyshev,
+                );
+            },
             euclidean: request => {
                 const getNeighbors = createNeighborsFn(
                     request.mapWidth,
@@ -47,6 +65,21 @@ export const ENGINES = Object.freeze({
                     euclidean,
                 );
             },
+            octile: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    true,
+                );
+                return astar(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    euclidean,
+                    octile,
+                );
+            },
             taxicab: request => {
                 const getNeighbors = createNeighborsFn(
                     request.mapWidth,
@@ -60,6 +93,64 @@ export const ENGINES = Object.freeze({
                     getNeighbors,
                     uniformCost,
                     taxicab,
+                );
+            },
+        },
+        dijkstra: {
+            chebyshev: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    true,
+                );
+                return dijkstra(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    uniformCost,
+                );
+            },
+            euclidean: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    true,
+                );
+                return dijkstra(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    euclidean,
+                );
+            },
+            octile: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    true,
+                );
+                return dijkstra(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    euclidean,
+                );
+            },
+            taxicab: request => {
+                const getNeighbors = createNeighborsFn(
+                    request.mapWidth,
+                    request.mapHeight,
+                    request.obstacles,
+                    false,
+                );
+                return dijkstra(
+                    request.start,
+                    request.end,
+                    getNeighbors,
+                    uniformCost,
                 );
             },
         },

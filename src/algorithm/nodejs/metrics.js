@@ -42,6 +42,12 @@ export const chebyshev = (a, b) =>
     Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /**
+ * Returns 0 for any move, effectively turning A* into Dijkstra's algorithm.
+ * @type {HeuristicFn}
+ */
+export const nullHeuristic = () => 0;
+
+/**
  * Returns 1 for any move.
  * Use this only for 4-way grids or Chebyshev 8-way grids.
  * @type {CostFn}

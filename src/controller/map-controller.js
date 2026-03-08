@@ -8,11 +8,10 @@ import {
 import express from 'express';
 import service from '../service/map-service.js';
 import validationMiddleware from '../middleware/validation-middleware.js';
-
-const router = express.Router();
-
 import { authMiddleware } from '../middleware/auth-middleware.js';
 import { withTracking } from '../middleware/tracking-middleware.js';
+
+const router = express.Router();
 
 router.use(authMiddleware);
 
