@@ -5,7 +5,7 @@ import {
     RoutesRepository,
     WaypointsRepository,
 } from '../repository/main-repository.js';
-import { runAStar } from '../algorithm/astar.js';
+import { runAStar } from '../algorithm/astar-legacy.js';
 
 /* eslint-disable sort-keys */
 

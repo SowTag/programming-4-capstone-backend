@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { runAStar } from '../../../src/algorithm/astar.js';
+import { runAStar } from '../../../src/algorithm/astar-legacy.js';
 
 /* eslint-disable sort-keys, id-length */
 
