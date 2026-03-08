@@ -42,6 +42,18 @@ const createRoute = async (mapId, _createRouteRequest) => {
         const isOutOfBounds = p =>
             p.x < 0 || p.x >= map.width || p.y < 0 || p.y >= map.height;
 
+        const pointsAreEqual = (a, b) => a.x === b.x && a.y === b.y;
+
+        if (
+            pointsAreEqual(_createRouteRequest.start, _createRouteRequest.end)
+        ) {
+            return Result.fail(
+                400,
+                'equal_start_end_points',
+                'Start and end points cannot be equal.',
+            );
+        }
+
         if (isOutOfBounds(_createRouteRequest.start)) {
             return Result.fail(
                 400,
