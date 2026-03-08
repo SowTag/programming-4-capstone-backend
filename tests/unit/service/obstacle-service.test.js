@@ -6,7 +6,7 @@ const mockMapVersionFindAll = jest.fn();
 const mockMapVersionFindOne = jest.fn();
 const mockMapVersionCreate = jest.fn();
 
-jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
     Map: {
         findOne: mockMapFindOne,
     },

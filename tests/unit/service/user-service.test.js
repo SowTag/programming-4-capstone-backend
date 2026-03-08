@@ -8,7 +8,7 @@ const mockFindOne = jest.fn();
 const mockDestroy = jest.fn();
 const mockHash = jest.spyOn(bcrypt, 'hash');
 
-jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
     User: {
         create: mockCreate,
         findByPk: mockFindByPk,

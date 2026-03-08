@@ -99,7 +99,7 @@ const createRoute = async (mapId, _createRouteRequest) => {
                 let status = 'FAILED_NO_PATH';
                 let serializedPath = null;
 
-                if (result.path) {
+                if (result?.path) {
                     status = 'SUCCESS_PATH_FOUND';
                     serializedPath = serializePath({ path: result.path });
                 }
@@ -120,7 +120,7 @@ const createRoute = async (mapId, _createRouteRequest) => {
                 });
                 /* eslint-enable sort-keys */
 
-                if (result.path) {
+                if (result?.path) {
                     const waypointsData = result.path.map((p, index) => ({
                         order: index,
                         routeId: route.id,
@@ -130,7 +130,7 @@ const createRoute = async (mapId, _createRouteRequest) => {
                     await Waypoint.bulkCreate(waypointsData);
                 }
 
-                if (result.stats) {
+                if (result?.stats) {
                     await RouteStatistics.create({
                         nodesVisited: result.stats.nodesVisited,
                         pathLength: result.stats.pathLength,
@@ -156,19 +156,19 @@ const createRoute = async (mapId, _createRouteRequest) => {
                         distanceMetric: _createRouteRequest.distanceMetric,
                         engine: _createRouteRequest.engine,
                         id: jobId,
-                        status: result.path
+                        status: result?.path
                             ? 'SUCCESS_PATH_FOUND'
                             : 'FAILED_NO_PATH',
                         version: activeVersion.version,
                         start: _createRouteRequest.start,
                         end: _createRouteRequest.end,
-                        path: result.path,
-                        pathBitfield: result.path
+                        path: result?.path,
+                        pathBitfield: result?.path
                             ? serializePath({ path: result.path }).toString(
                                   'base64',
                               )
                             : null,
-                        stats: result.stats
+                        stats: result?.stats
                             ? {
                                   ...result.stats,
                                   pathfindingTime: result.stats.timeTakenMs,
@@ -252,7 +252,8 @@ const getRouteById = async (mapId, routeId) => {
             return Result.fail(404, 'route_not_found', 'Route not found');
         }
 
-        return Result.ok(toRouteDto(route, true)); // Detailed mode
+        // Detailed mode
+        return Result.ok(toRouteDto(route, true));
     } catch (_err) {
         console.error(_err);
         return Result.fail(500, 'route_get_failed', 'Failed to get route');

@@ -15,35 +15,35 @@ const toRouteDto = (entity, verbose = false) => {
 
     const dto = {
         id: plain.id,
+        mapId: plain.map_id || plain.mapId,
         algorithm: plain.algorithm,
         engine: plain.engine,
         distanceMetric: plain.distanceMetric,
         status: plain.status,
         version: plain.MapVersion?.version || plain.version,
+        start: {
+            x: plain.startX,
+            y: plain.startY,
+        },
+        end: {
+            x: plain.endX,
+            y: plain.endY,
+        },
+        distance: plain.distance,
         createdAt: plain.createdAt,
         updatedAt: plain.updatedAt,
     };
 
     if (verbose) {
-        dto.mapId = plain.mapId;
-        dto.start = {
-            x: plain.startX,
-            y: plain.startY,
-        };
-        dto.end = {
-            x: plain.endX,
-            y: plain.endY,
-        };
-
         if (plain.path) {
             dto.pathBitfield = Buffer.from(plain.path).toString('base64');
         }
 
         if (plain.Waypoints) {
             dto.path = plain.Waypoints.sort((a, b) => a.order - b.order).map(
-                w => ({
-                    x: w.x,
-                    y: w.y,
+                waypoint => ({
+                    x: waypoint.x,
+                    y: waypoint.y,
                 }),
             );
         }

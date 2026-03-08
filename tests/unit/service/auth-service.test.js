@@ -7,7 +7,7 @@ const mockFindOne = jest.fn();
 const mockCompare = jest.spyOn(bcrypt, 'compare');
 const mockSign = jest.spyOn(jwt, 'sign');
 
-jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
     User: {
         findOne: mockFindOne,
     },
