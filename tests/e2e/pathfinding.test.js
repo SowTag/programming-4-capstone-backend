@@ -1,0 +1,115 @@
+import { apiFetch } from './helpers.js';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+
+describe('e2e pathfinding flow', () => {
+    /** @type {string} */
+    let userToken = '';
+    /** @type {string|null} */
+    let testMapId = null;
+    /** @type {string|null} */
+    let savedRouteId = null;
+
+    beforeAll(async () => {
+        const username = `testuser_${Date.now()}`;
+        const password = 'password';
+
+        await apiFetch('/users', {
+            body: JSON.stringify({ password, username }),
+            method: 'POST',
+        });
+
+        const loginRes = await apiFetch('/auth/login', {
+            body: JSON.stringify({ password, username }),
+            method: 'POST',
+        });
+
+        userToken = loginRes.data.token;
+
+        const mapRes = await apiFetch('/maps', {
+            body: JSON.stringify({
+                height: 24,
+                name: 'test map',
+                width: 24,
+            }),
+            method: 'POST',
+            token: userToken,
+        });
+
+        testMapId = mapRes.data.id;
+
+        const buf = Buffer.alloc((24 * 24) / 8);
+        await apiFetch(`/maps/${testMapId}/obstacles`, {
+            body: JSON.stringify({
+                obstacles: buf.toString('base64'),
+            }),
+            method: 'PUT',
+            token: userToken,
+        });
+    });
+
+    afterAll(async () => {
+        if (testMapId) {
+            await apiFetch(`/maps/${testMapId}`, {
+                method: 'DELETE',
+                token: userToken,
+            });
+        }
+    });
+
+    it('should calculate the optimal path', async () => {
+        /** @type {{ start: {x:number, y:number}; end: {x:number, y:number}; engine: string; algorithm: string; distanceMetric: string }} */
+        const payload = {
+            algorithm: 'astar',
+            distanceMetric: 'euclidean',
+            end: { x: 20, y: 20 },
+            engine: 'nodejs',
+            start: { x: 0, y: 0 },
+        };
+
+        const { data, status } = await apiFetch(`/maps/${testMapId}/routes`, {
+            body: JSON.stringify(payload),
+            method: 'POST',
+            token: userToken,
+        });
+
+        expect(status).toBe(200);
+        expect(data).toHaveProperty('id');
+        expect(data.start.x).toBe(0);
+        expect(data.end.x).toBe(20);
+
+        savedRouteId = data.id;
+    });
+
+    it('should fetch the calculated route', async () => {
+        expect(savedRouteId).toBeDefined();
+
+        const { data, status } = await apiFetch(
+            `/maps/${testMapId}/routes/${savedRouteId}`,
+            {
+                method: 'GET',
+                token: userToken,
+            },
+        );
+
+        expect(status).toBe(200);
+        expect(data.id).toBe(savedRouteId);
+    });
+
+    it('should fail to calculate path if destination is identical to start point', async () => {
+        const payload = {
+            algorithm: 'astar',
+            distanceMetric: 'euclidean',
+            end: { x: 10, y: 10 },
+            engine: 'nodejs',
+            start: { x: 10, y: 10 },
+        };
+
+        const { status } = await apiFetch(`/maps/${testMapId}/routes`, {
+            body: JSON.stringify(payload),
+            method: 'POST',
+            token: userToken,
+        });
+
+        expect(status).toBe(400);
+    });
+});
