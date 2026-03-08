@@ -1,13 +1,24 @@
 import { DataTypes, Sequelize } from 'sequelize';
+import { ENGINES } from '../worker/pathfinding-engines.js';
 
 const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
 
 /* eslint-disable sort-keys */
 
 // TODO: Unmock this, move to proper service
-const getExecutionEngines = () => ['nodejs'];
-const getAlgorithms = () => ['astar'];
-const getDistanceMetrics = () => ['taxicab', 'euclidean'];
+const getExecutionEngines = () => Object.keys(ENGINES);
+const getAlgorithms = () =>
+    Array.from(
+        new Set(Object.values(ENGINES).flatMap(algos => Object.keys(algos))),
+    );
+const getDistanceMetrics = () =>
+    Array.from(
+        new Set(
+            Object.values(ENGINES).flatMap(algos =>
+                Object.values(algos).flatMap(metrics => Object.keys(metrics)),
+            ),
+        ),
+    );
 const getPathStates = () => [
     'SUCCESS_PATH_FOUND',
     'FAILED_NO_PATH',
