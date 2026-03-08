@@ -35,6 +35,10 @@ export function createNeighborsFn(
         const index = (bitIndex / 8) | 0;
         const bit = bitIndex % 8;
 
+        if (typeof obstacles[index] === 'undefined') {
+            return false;
+        }
+
         return (obstacles[index] & (1 << bit)) === 0;
     };
 
