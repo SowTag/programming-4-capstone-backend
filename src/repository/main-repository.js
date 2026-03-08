@@ -5,9 +5,9 @@ const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
 /* eslint-disable sort-keys */
 
 // TODO: Unmock this, move to proper service
-const getExecutionEngines = () => ['NODEJS'];
-const getAlgorithms = () => ['A_STAR'];
-const getDistanceMetrics = () => ['TAXICAB'];
+const getExecutionEngines = () => ['nodejs'];
+const getAlgorithms = () => ['astar'];
+const getDistanceMetrics = () => ['taxicab', 'euclidean'];
 const getPathStates = () => [
     'SUCCESS_PATH_FOUND',
     'FAILED_NO_PATH',
@@ -153,6 +153,8 @@ export const RouteStatistics = sequelize.define('RouteStatistics', {
     totalTime: { type: DataTypes.DOUBLE },
     memoryUsage: { type: DataTypes.DOUBLE },
     nodesVisited: { type: DataTypes.INTEGER },
+    pathLength: { type: DataTypes.INTEGER },
+    totalCost: { type: DataTypes.DOUBLE },
 });
 
 // Users 1:N Maps

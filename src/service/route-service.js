@@ -9,9 +9,15 @@ import {
 import { createWorkerPool, submitJob } from './worker-pool.js';
 import { randomUUID } from 'node:crypto';
 import timers from 'node:timers/promises';
+import { serializePath } from '../utils/pathfinding-serialization-utils.js';
+import { toRouteDto } from '../mappers/route-mapper.js';
+import * as env from '../utils/env.js';
+import debugLib from 'debug';
+
+const debug = debugLib('app:route-service');
 
 const workerPool = createWorkerPool({
-    size: 4,
+    size: env.WORKER_POOL_MAX_WORKERS,
     workerPath: './src/worker/pathfinding-worker.js',
 });
 
@@ -84,18 +90,94 @@ const createRoute = async (mapId, _createRouteRequest) => {
             versionId: mapVersionId,
         };
 
-        workerPool.events.once(`job_done_${jobId}`, result => {
-            console.log(
-                `[DATABASE CALLBACK] - Job ${jobId} complete. Saving result to db:`,
-                result,
-            );
+        workerPool.events.once(`job_done_${jobId}`, async result => {
+            debug(`job ${jobId} complete, saving to db`);
+            try {
+                const { algorithm, distanceMetric, engine, start, end } =
+                    _createRouteRequest;
+
+                let status = 'FAILED_NO_PATH';
+                let serializedPath = null;
+
+                if (result.path) {
+                    status = 'SUCCESS_PATH_FOUND';
+                    serializedPath = serializePath({ path: result.path });
+                }
+
+                /* eslint-disable sort-keys */
+                const route = await Route.create({
+                    id: jobId,
+                    mapVersionId,
+                    startX: start.x,
+                    startY: start.y,
+                    endX: end.x,
+                    endY: end.y,
+                    path: serializedPath,
+                    algorithm,
+                    distanceMetric,
+                    engine,
+                    status,
+                });
+                /* eslint-enable sort-keys */
+
+                if (result.path) {
+                    const waypointsData = result.path.map((p, index) => ({
+                        order: index,
+                        routeId: route.id,
+                        x: p.x,
+                        y: p.y,
+                    }));
+                    await Waypoint.bulkCreate(waypointsData);
+                }
+
+                if (result.stats) {
+                    await RouteStatistics.create({
+                        nodesVisited: result.stats.nodesVisited,
+                        pathLength: result.stats.pathLength,
+                        pathfindingTime: result.stats.timeTakenMs,
+                        routeId: route.id,
+                        totalCost: result.stats.totalCost,
+                        totalTime: Date.now() - scheduledTimestamp,
+                    });
+                }
+            } catch (err) {
+                console.error(`Failed to save route ${jobId} to db:`, err);
+            }
         });
 
         submitJob(workerPool, job);
 
         const jobDonePromise = new Promise(resolve => {
             workerPool.events.once(`job_done_${jobId}`, result => {
-                resolve(Result.ok({ message: result, success: true }));
+                /* eslint-disable sort-keys */
+                resolve(
+                    Result.ok({
+                        algorithm: _createRouteRequest.algorithm,
+                        distanceMetric: _createRouteRequest.distanceMetric,
+                        engine: _createRouteRequest.engine,
+                        id: jobId,
+                        status: result.path
+                            ? 'SUCCESS_PATH_FOUND'
+                            : 'FAILED_NO_PATH',
+                        version: activeVersion.version,
+                        start: _createRouteRequest.start,
+                        end: _createRouteRequest.end,
+                        path: result.path,
+                        pathBitfield: result.path
+                            ? serializePath({ path: result.path }).toString(
+                                  'base64',
+                              )
+                            : null,
+                        stats: result.stats
+                            ? {
+                                  ...result.stats,
+                                  pathfindingTime: result.stats.timeTakenMs,
+                                  totalTime: Date.now() - scheduledTimestamp,
+                              }
+                            : null,
+                    }),
+                );
+                /* eslint-enable sort-keys */
             });
         });
 
@@ -124,7 +206,6 @@ const listRoutes = async mapId => {
         }
 
         const routes = await Route.findAll({
-            attributes: { exclude: ['path'] },
             include: [
                 {
                     attributes: ['version'],
@@ -132,20 +213,15 @@ const listRoutes = async mapId => {
                     required: true,
                     where: { mapId },
                 },
+                { model: RouteStatistics },
             ],
         });
 
-        const dtos = routes.map(route => {
-            const dto = route.toJSON();
-            if (dto.MapVersion) {
-                dto.version = dto.MapVersion.version;
-                delete dto.MapVersion;
-            }
-            return dto;
-        });
+        const dtos = routes.map(route => toRouteDto(route, false));
 
         return Result.ok(dtos);
     } catch (_err) {
+        console.error(_err);
         return Result.fail(500, 'routes_list_failed', 'Failed to list routes');
     }
 };
@@ -176,19 +252,9 @@ const getRouteById = async (mapId, routeId) => {
             return Result.fail(404, 'route_not_found', 'Route not found');
         }
 
-        const dto = route.toJSON();
-        if (dto.MapVersion) {
-            dto.version = dto.MapVersion.version;
-            delete dto.MapVersion;
-        }
-
-        // Base64 decode path if it exists
-        if (dto.path) {
-            dto.path = dto.path.toString('base64');
-        }
-
-        return Result.ok(dto);
+        return Result.ok(toRouteDto(route, true)); // Detailed mode
     } catch (_err) {
+        console.error(_err);
         return Result.fail(500, 'route_get_failed', 'Failed to get route');
     }
 };
