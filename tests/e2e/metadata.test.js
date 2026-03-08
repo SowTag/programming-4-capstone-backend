@@ -8,9 +8,12 @@ describe('e2e server metadata flow', () => {
         });
 
         expect(status).toBe(200);
-        expect(data).toHaveProperty('distanceMode');
-        expect(data).toHaveProperty('executionEngine');
-        expect(data).toHaveProperty('pathfinding');
+        expect(data).toHaveProperty('nodejs');
+        expect(data.nodejs).toHaveProperty('astar');
+        expect(data.nodejs.astar).toContain('euclidean');
+        expect(data.nodejs.astar).toContain('taxicab');
+        expect(data.nodejs.astar).toContain('octile');
+        expect(data.nodejs.astar).toContain('chebyshev');
     });
 
     it('2. Should fetch server stats', async () => {
