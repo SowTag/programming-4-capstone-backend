@@ -3,10 +3,45 @@
 import app from '../src/app.js';
 import debugLib from 'debug';
 import http from 'http';
+import routeService from '../src/service/route-service.js';
+import debugService from '../src/service/debug-service.js';
 
 const debug = debugLib('app:server');
 
 const server = http.createServer(app);
+
+/**
+ * Gracefully shuts down the server and associated services.
+ * @param {string} signal - The signal that triggered the shutdown.
+ */
+async function gracefulShutdown(signal) {
+    debug(`${signal} received. Starting graceful shutdown...`);
+
+    server.close(async () => {
+        debug('HTTP server closed.');
+
+        try {
+            debug('Shutting down services...');
+            await Promise.all([
+                routeService.shutdown().catch(err => debug('Error shutting down routeService:', err)),
+                debugService.shutdown().catch(err => debug('Error shutting down debugService:', err)),
+            ]);
+            debug('Services shut down.');
+            process.exit(0);
+        } catch (err) {
+            console.error('Error during graceful shutdown:', err);
+            process.exit(1);
+        }
+    });
+
+    setTimeout(() => {
+        console.error('Could not close connections in time, forcefully shutting down');
+        process.exit(1);
+    }, 10000);
+}
+
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 function normalizePort(val) {
     const parsedPort = parseInt(val, 10);
