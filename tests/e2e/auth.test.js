@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, it } from '@jest/globals';
-import { apiFetch } from './helpers.js';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { apiFetch, startServer, stopServer } from './helpers.js';
 
 describe('e2e user authentication flow', () => {
     /** @type {{ username: string; password: string; token?: string }} */
@@ -8,11 +8,16 @@ describe('e2e user authentication flow', () => {
         username: '',
     };
 
-    beforeAll(() => {
+    beforeAll(async () => {
+        await startServer();
         testUser = {
             password: 'password',
             username: `testuser_${Date.now()}`,
         };
+    });
+
+    afterAll(async () => {
+        await stopServer();
     });
 
     it('should register a new user successfully', async () => {

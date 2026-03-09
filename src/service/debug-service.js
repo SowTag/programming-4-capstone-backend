@@ -32,18 +32,31 @@ async function scheduleJob({ ms }) {
 
     submitJob(pool, job);
 
+    const ac = new AbortController();
     const jobDonePromise = new Promise(resolve => {
         pool.events.once(`job_done_${jobId}`, result => {
+            ac.abort();
             resolve(Result.ok({ message: result, ms, success: true }));
         });
     });
 
-    const timeoutPromise = timers.setTimeout(3000).then(() => {
-        return Result.ok(
-            { message: 'Job is running in background', ms, success: true },
-            202,
-        );
-    });
+    const timeoutPromise = timers
+        .setTimeout(3000, null, { signal: ac.signal })
+        .then(() => {
+            return Result.ok(
+                { message: 'Job is running in background', ms, success: true },
+                202,
+            );
+        })
+        .catch(err => {
+            // Never resolve
+            if (err.name === 'AbortError') {
+                return new Promise(() => {
+                    /* Do nothing */
+                });
+            }
+            throw err;
+        });
 
     return Promise.race([jobDonePromise, timeoutPromise]);
 }
@@ -63,4 +76,9 @@ function getJobs() {
     });
 }
 
-export default { getJobs, scheduleJob };
+async function shutdown() {
+    await pool.terminate();
+}
+
+export default { getJobs, scheduleJob, shutdown };
+export { getJobs, scheduleJob, shutdown };

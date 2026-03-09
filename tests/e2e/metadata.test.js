@@ -1,7 +1,15 @@
-import { apiFetch } from './helpers.js';
-import { describe, expect, it } from '@jest/globals';
+import { apiFetch, startServer, stopServer } from './helpers.js';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
 describe('e2e server metadata flow', () => {
+    beforeAll(async () => {
+        await startServer();
+    });
+
+    afterAll(async () => {
+        await stopServer();
+    });
+
     it('1. Should fetch base system metadata algorithms', async () => {
         const { data, status } = await apiFetch('/metadata/algorithms', {
             method: 'GET',

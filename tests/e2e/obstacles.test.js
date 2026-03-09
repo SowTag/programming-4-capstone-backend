@@ -1,4 +1,4 @@
-import { apiFetch } from './helpers.js';
+import { apiFetch, startServer, stopServer } from './helpers.js';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
 describe('e2e map obstacle management flow', () => {
@@ -8,6 +8,7 @@ describe('e2e map obstacle management flow', () => {
     let testMapId = null;
 
     beforeAll(async () => {
+        await startServer();
         const username = `testuser_${Date.now()}`;
         const password = 'password';
 
@@ -39,6 +40,7 @@ describe('e2e map obstacle management flow', () => {
                 token: userToken,
             });
         }
+        await stopServer();
     });
 
     it('should add obstacles to the map', async () => {

@@ -1,7 +1,12 @@
 import { DataTypes, Sequelize } from 'sequelize';
 import { ENGINES } from '../worker/pathfinding-engines.js';
 
-const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
+const storage = process.env.DB_STORAGE || 'pathfinder.db';
+const sequelize = new Sequelize({
+    dialect: 'sqlite',
+    logging: false,
+    storage,
+});
 
 /* eslint-disable sort-keys */
 

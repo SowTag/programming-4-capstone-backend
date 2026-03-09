@@ -1,4 +1,59 @@
-export const API_BASE_URL = 'http://localhost:3000/api';
+// In-memory DB so the main db isn't touched
+if (!process.env.DB_STORAGE) {
+    process.env.DB_STORAGE = ':memory:';
+}
+
+import app from '../../src/app.js';
+import sequelize from '../../src/repository/main-repository.js';
+import { shutdown as routeServiceShutdown } from '../../src/service/route-service.js';
+import { shutdown as debugServiceShutdown } from '../../src/service/debug-service.js';
+
+let server = null;
+let API_BASE_URL = 'http://localhost:3000/api';
+
+/**
+ * Starts the server on a dynamic port for E2E testing.
+ * Also synchronizes the database.
+ * @returns {Promise<void>}
+ */
+export async function startServer() {
+    if (server) {
+        return;
+    }
+
+    await sequelize.sync({ force: true });
+
+    await new Promise(resolve => {
+        // Express will pick a random port if I set it to zero (i think?)
+        server = app.listen(0, () => {
+            const { port } = server.address();
+            API_BASE_URL = `http://localhost:${port}/api`;
+            console.log(`Test server started on port ${port}`);
+            resolve();
+        });
+    });
+}
+
+/**
+ * Stops the server.
+ * @returns {Promise<void>}
+ */
+export async function stopServer() {
+    if (!server) {
+        return;
+    }
+
+    await routeServiceShutdown();
+    await debugServiceShutdown();
+    await sequelize.close();
+
+    await new Promise(resolve => {
+        server.close(() => {
+            server = null;
+            resolve();
+        });
+    });
+}
 
 /**
  * @typedef {Object} ApiResponse

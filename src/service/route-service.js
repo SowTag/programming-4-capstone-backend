@@ -159,8 +159,11 @@ const createRoute = async (mapId, _createRouteRequest) => {
 
         submitJob(workerPool, job);
 
+        // Mainly used in E2E tests, basically allows aborting timeouts in case of a SIGTERM or anything like that.
+        const ac = new AbortController();
         const jobDonePromise = new Promise(resolve => {
             workerPool.events.once(`job_done_${jobId}`, result => {
+                ac.abort();
                 /* eslint-disable sort-keys */
                 resolve(
                     Result.ok({
@@ -193,12 +196,22 @@ const createRoute = async (mapId, _createRouteRequest) => {
             });
         });
 
-        const timeoutPromise = timers.setTimeout(3000).then(() => {
-            return Result.ok(
-                { message: 'Job is running in background', success: true },
-                202,
-            );
-        });
+        const timeoutPromise = timers
+            .setTimeout(3000, null, { signal: ac.signal })
+            .then(() => {
+                return Result.ok(
+                    { message: 'Job is running in background', success: true },
+                    202,
+                );
+            })
+            .catch(err => {
+                if (err.name === 'AbortError') {
+                    return new Promise(() => {
+                        /* Do nothing */
+                    });
+                }
+                throw err;
+            });
 
         return await Promise.race([jobDonePromise, timeoutPromise]);
     } catch (_err) {
@@ -301,11 +314,16 @@ const deleteRoute = async (mapId, routeId) => {
     }
 };
 
+const shutdown = async () => {
+    await workerPool.terminate();
+};
+
 export default {
     createRoute,
     deleteRoute,
     getRouteById,
     listRoutes,
+    shutdown,
 };
 
-export { createRoute, deleteRoute, getRouteById, listRoutes };
+export { createRoute, deleteRoute, getRouteById, listRoutes, shutdown };

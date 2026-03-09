@@ -26,6 +26,14 @@ export function createWorkerPool(poolOptions) {
         pool.workers.push(worker);
     }
 
+    pool.terminate = async () => {
+        debug('terminating worker pool');
+        const workersToTerminate = pool.workers;
+        pool.workers = [];
+        pool.freeWorkers = [];
+        await Promise.all(workersToTerminate.map(worker => worker.terminate()));
+    };
+
     return pool;
 }
 
