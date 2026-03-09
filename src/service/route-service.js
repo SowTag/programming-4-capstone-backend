@@ -271,10 +271,8 @@ const getRouteById = async (mapId, routeId) => {
                     required: true,
                     where: { mapId },
                 },
-                { model: Waypoint },
                 { model: RouteStatistics },
             ],
-            order: [[Waypoint, 'order', 'ASC']],
             where: { id: routeId },
         });
 
@@ -282,7 +280,6 @@ const getRouteById = async (mapId, routeId) => {
             return Result.fail(404, 'route_not_found', 'Route not found');
         }
 
-        // Detailed mode
         return Result.ok(toRouteDto(route, true));
     } catch (_err) {
         console.error(_err);

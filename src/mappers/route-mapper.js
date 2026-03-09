@@ -39,15 +39,6 @@ const toRouteDto = (entity, verbose = false) => {
             dto.path = Buffer.from(plain.path).toString('base64');
         }
 
-        if (plain.Waypoints) {
-            dto.path = plain.Waypoints.sort((a, b) => a.order - b.order).map(
-                waypoint => ({
-                    x: waypoint.x,
-                    y: waypoint.y,
-                }),
-            );
-        }
-
         if (plain.RouteStatistics) {
             const stats = { ...plain.RouteStatistics };
             delete stats.id;
