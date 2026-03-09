@@ -1,4 +1,4 @@
-import { apiFetch } from './helpers.js';
+import { apiFetch, startServer, stopServer } from './helpers.js';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
 describe('e2e pathfinding flow', () => {
@@ -10,6 +10,7 @@ describe('e2e pathfinding flow', () => {
     let savedRouteId = null;
 
     beforeAll(async () => {
+        await startServer();
         const username = `testuser_${Date.now()}`;
         const password = 'password';
 
@@ -54,6 +55,7 @@ describe('e2e pathfinding flow', () => {
                 token: userToken,
             });
         }
+        await stopServer();
     });
 
     it('should calculate the optimal path', async () => {
@@ -78,6 +80,37 @@ describe('e2e pathfinding flow', () => {
         expect(data.end.x).toBe(20);
 
         savedRouteId = data.id;
+    });
+
+    it('should calculate a path with waypoints', async () => {
+        const payload = {
+            algorithm: 'astar',
+            distanceMetric: 'taxicab',
+            end: { x: 2, y: 0 },
+            engine: 'nodejs',
+            start: { x: 0, y: 0 },
+            waypoints: [{ x: 1, y: 1 }],
+        };
+
+        const { data, status } = await apiFetch(`/maps/${testMapId}/routes`, {
+            body: JSON.stringify(payload),
+            method: 'POST',
+            token: userToken,
+        });
+
+        expect(status).toBe(200);
+        expect(data).toHaveProperty('id');
+        // Path should go (0,0) -> ... -> (1,1) -> ... -> (2,0)
+        // Length should be 5 (0,0; 0,1; 1,1; 1,0; 2,0 or similar)
+        // If waypoint is ignored, length would be 3 (0,0; 1,0; 2,0)
+        expect(data.path.length).toBeGreaterThan(3);
+        expect(data.path).toEqual(
+            expect.arrayContaining([expect.objectContaining({ x: 1, y: 1 })]),
+        );
+
+        const wpIndex = data.path.findIndex(p => p.x === 1 && p.y === 1);
+        expect(wpIndex).toBeGreaterThan(0);
+        expect(wpIndex).toBeLessThan(data.path.length - 1);
     });
 
     it('should fetch the calculated route', async () => {
