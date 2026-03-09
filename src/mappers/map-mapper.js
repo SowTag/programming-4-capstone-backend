@@ -1,4 +1,15 @@
-const toPlain = entity => (entity?.get ? entity.get({ plain: true }) : entity);
+const toPlain = entity => {
+    if (!entity) {
+        return entity;
+    }
+    if (entity.get) {
+        return entity.get({ plain: true });
+    }
+    if (entity.toJSON) {
+        return entity.toJSON();
+    }
+    return entity;
+};
 
 /* eslint-disable sort-keys */
 const toMapDto = entity => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ENGINES } from '../worker/pathfinding-engines.js';
 
 /* eslint-disable sort-keys */
 const CreateRouteBody = z
@@ -19,8 +20,45 @@ const CreateRouteBody = z
                 }),
             )
             .optional(),
+        algorithm: z.string(),
+        distanceMetric: z.string(),
+        engine: z.string(),
     })
-    .strict();
+    .strict()
+    .superRefine((data, ctx) => {
+        const { engine, algorithm, distanceMetric } = data;
+
+        const selectedEngine = ENGINES[engine];
+        if (!selectedEngine) {
+            ctx.addIssue({
+                code: 'invalid_value',
+                message: `Invalid engine: ${engine}`,
+                path: ['engine'],
+                values: [engine],
+            });
+            return;
+        }
+
+        const selectedAlgo = selectedEngine[algorithm];
+        if (!selectedAlgo) {
+            ctx.addIssue({
+                code: 'invalid_value',
+                message: `Algorithm "${algorithm}" is not supported by engine "${engine}"`,
+                path: ['algorithm'],
+                values: [algorithm],
+            });
+            return;
+        }
+
+        if (!selectedAlgo[distanceMetric]) {
+            ctx.addIssue({
+                code: 'invalid_value',
+                message: `Metric "${distanceMetric}" is not supported for ${engine}/${algorithm}`,
+                path: ['distanceMetric'],
+                values: [distanceMetric],
+            });
+        }
+    });
 
 const RouteIdParam = z.object({
     routeId: z.uuid(),

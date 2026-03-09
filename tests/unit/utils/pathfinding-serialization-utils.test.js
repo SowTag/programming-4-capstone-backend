@@ -5,7 +5,7 @@ import {
     encodeStep,
     serializeObstacles,
     serializePath,
-} from '../../src/utils/pathfinding-serialization-utils';
+} from '../../../src/utils/pathfinding-serialization-utils.js';
 
 describe('obstacle serialization tests', () => {
     it('should serialize no obstacles as an all-zeroes Uint8Array', () => {

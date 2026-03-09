@@ -1,19 +1,28 @@
 import express from 'express';
+import { getStats } from '../service/tracking-service.js';
+import { withTracking } from '../middleware/tracking-middleware.js';
+import { ENGINES } from '../worker/pathfinding-engines.js';
+import * as routeService from '../service/route-service.js';
+import * as Result from '../utils/result.js';
 
 const router = express.Router();
 
-import { getStats } from '../service/tracking-service.js';
-import { withTracking } from '../middleware/tracking-middleware.js';
-
-// TODO: Make this work calling the pathfinding service itself
 router.get(
     '/algorithms',
     withTracking((req, res) => {
-        return res.json({
-            distanceMode: ['taxicab'],
-            executionEngine: ['node'],
-            pathfinding: ['a_star'],
-        });
+        const engines = Object.fromEntries(
+            Object.entries(ENGINES).map(([engine, algos]) => [
+                engine,
+                Object.fromEntries(
+                    Object.entries(algos).map(([algo, metrics]) => [
+                        algo,
+                        Object.keys(metrics),
+                    ]),
+                ),
+            ]),
+        );
+
+        return res.json(engines);
     }),
 );
 
@@ -22,6 +31,14 @@ router.get(
     withTracking((req, res) => {
         const stats = getStats();
         return res.json(stats);
+    }),
+);
+
+router.get(
+    '/pathfinding-jobs',
+    withTracking((req, res) => {
+        const result = routeService.getJobs();
+        Result.mapToResponse(result, res);
     }),
 );
 

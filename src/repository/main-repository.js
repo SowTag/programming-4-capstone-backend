@@ -1,13 +1,29 @@
 import { DataTypes, Sequelize } from 'sequelize';
+import { ENGINES } from '../worker/pathfinding-engines.js';
+import { DB_STORAGE } from '../utils/env.js';
 
-const sequelize = new Sequelize('sqlite://pathfinder.db', { logging: false });
+const sequelize = new Sequelize({
+    dialect: 'sqlite',
+    logging: false,
+    storage: DB_STORAGE,
+});
 
 /* eslint-disable sort-keys */
 
 // TODO: Unmock this, move to proper service
-const getExecutionEngines = () => ['NODEJS'];
-const getAlgorithms = () => ['A_STAR'];
-const getDistanceMetrics = () => ['TAXICAB'];
+const getExecutionEngines = () => Object.keys(ENGINES);
+const getAlgorithms = () =>
+    Array.from(
+        new Set(Object.values(ENGINES).flatMap(algos => Object.keys(algos))),
+    );
+const getDistanceMetrics = () =>
+    Array.from(
+        new Set(
+            Object.values(ENGINES).flatMap(algos =>
+                Object.values(algos).flatMap(metrics => Object.keys(metrics)),
+            ),
+        ),
+    );
 const getPathStates = () => [
     'SUCCESS_PATH_FOUND',
     'FAILED_NO_PATH',
@@ -153,6 +169,8 @@ export const RouteStatistics = sequelize.define('RouteStatistics', {
     totalTime: { type: DataTypes.DOUBLE },
     memoryUsage: { type: DataTypes.DOUBLE },
     nodesVisited: { type: DataTypes.INTEGER },
+    pathLength: { type: DataTypes.INTEGER },
+    totalCost: { type: DataTypes.DOUBLE },
 });
 
 // Users 1:N Maps
