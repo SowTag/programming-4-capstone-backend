@@ -44,6 +44,15 @@ importers:
             '@eslint/json':
                 specifier: ^0.14.0
                 version: 0.14.0
+            '@types/express':
+                specifier: ^5.0.6
+                version: 5.0.6
+            '@types/morgan':
+                specifier: ^1.9.10
+                version: 1.9.10
+            '@types/node':
+                specifier: ^25.3.3
+                version: 25.3.3
             eslint:
                 specifier: ^9.39.2
                 version: 9.39.2
@@ -61,13 +70,16 @@ importers:
                 version: 17.1.0
             jest:
                 specifier: ^30.2.0
-                version: 30.2.0(@types/node@25.0.9)
+                version: 30.2.0(@types/node@25.3.3)
             nodemon:
                 specifier: ^3.1.11
                 version: 3.1.11
             prettier:
                 specifier: ^3.8.1
                 version: 3.8.1
+            typescript:
+                specifier: ^5.9.3
+                version: 5.9.3
 
 packages:
     '@babel/code-frame@7.29.0':
@@ -748,6 +760,18 @@ packages:
                 integrity: sha512-8PvcXf70gTDZBgt9ptxJ8elBeBjcLOAcOtoO/mPJjtji1+CdGbHgm77om1GrsPxsiE+uXIpNSK64UYaIwQXd4Q==,
             }
 
+    '@types/body-parser@1.19.6':
+        resolution:
+            {
+                integrity: sha512-HLFeCYgz89uk22N5Qg3dvGvsv46B8GLvKKo1zKG4NybA8U2DiEO3w9lqGg29t/tfLRJpJ6iQxnVw4OnB7MoM9g==,
+            }
+
+    '@types/connect@3.4.38':
+        resolution:
+            {
+                integrity: sha512-K6uROf1LD88uDQqJCktA4yzL1YYAK6NgfsI0v/mTgyPKWsX1CnJ0XPSDhViejru1GcRkLWb8RlzFYJRqGUbaug==,
+            }
+
     '@types/debug@4.1.12':
         resolution:
             {
@@ -758,6 +782,24 @@ packages:
         resolution:
             {
                 integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==,
+            }
+
+    '@types/express-serve-static-core@5.1.1':
+        resolution:
+            {
+                integrity: sha512-v4zIMr/cX7/d2BpAEX3KNKL/JrT1s43s96lLvvdTmza1oEvDudCqK9aF/djc/SWgy8Yh0h30TZx5VpzqFCxk5A==,
+            }
+
+    '@types/express@5.0.6':
+        resolution:
+            {
+                integrity: sha512-sKYVuV7Sv9fbPIt/442koC7+IIwK5olP1KWeD88e/idgoJqDm3JV/YUiPwkoKK92ylff2MGxSz1CSjsXelx0YA==,
+            }
+
+    '@types/http-errors@2.0.5':
+        resolution:
+            {
+                integrity: sha512-r8Tayk8HJnX0FztbZN7oVqGccWgw98T/0neJphO91KkmOzug1KkofZURD4UaD5uH8AqcFLfdPErnBod0u71/qg==,
             }
 
     '@types/istanbul-lib-coverage@2.0.6':
@@ -784,16 +826,46 @@ packages:
                 integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==,
             }
 
+    '@types/morgan@1.9.10':
+        resolution:
+            {
+                integrity: sha512-sS4A1zheMvsADRVfT0lYbJ4S9lmsey8Zo2F7cnbYjWHP67Q0AwMYuuzLlkIM2N8gAbb9cubhIVFwcIN2XyYCkA==,
+            }
+
     '@types/ms@2.1.0':
         resolution:
             {
                 integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==,
             }
 
-    '@types/node@25.0.9':
+    '@types/node@25.3.3':
         resolution:
             {
-                integrity: sha512-/rpCXHlCWeqClNBwUhDcusJxXYDjZTyE8v5oTO7WbL8eij2nKhUeU89/6xgjU7N4/Vh3He0BtyhJdQbDyhiXAw==,
+                integrity: sha512-DpzbrH7wIcBaJibpKo9nnSQL0MTRdnWttGyE5haGwK86xgMOkFLp7vEyfQPGLOJh5wNYiJ3V9PmUMDhV9u8kkQ==,
+            }
+
+    '@types/qs@6.14.0':
+        resolution:
+            {
+                integrity: sha512-eOunJqu0K1923aExK6y8p6fsihYEn/BYuQ4g0CxAAgFc4b/ZLN4CrsRZ55srTdqoiLzU2B2evC+apEIxprEzkQ==,
+            }
+
+    '@types/range-parser@1.2.7':
+        resolution:
+            {
+                integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==,
+            }
+
+    '@types/send@1.2.1':
+        resolution:
+            {
+                integrity: sha512-arsCikDvlU99zl1g69TcAB3mzZPpxgw0UQnaHeC1Nwb015xp8bknZv5rIfri9xTOcMuaVgvabfIRA7PSZVuZIQ==,
+            }
+
+    '@types/serve-static@2.2.0':
+        resolution:
+            {
+                integrity: sha512-8mam4H1NHLtu7nmtalF7eyBH14QyOASmcxHhSfEoRyr0nP/YdoesEtU+uSRvMe96TW/HPTtkoKqQLl53N7UXMQ==,
             }
 
     '@types/stack-utils@2.0.3':
@@ -4054,16 +4126,24 @@ packages:
             }
         engines: { node: '>= 0.6' }
 
+    typescript@5.9.3:
+        resolution:
+            {
+                integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==,
+            }
+        engines: { node: '>=14.17' }
+        hasBin: true
+
     undefsafe@2.0.5:
         resolution:
             {
                 integrity: sha512-WxONCrssBM8TSPRqN5EmsjVrsv4A8X12J4ArBiiayv3DyyG3ZlIg6yysuuSYdZsVz3TKcTg2fd//Ujd4CHV1iA==,
             }
 
-    undici-types@7.16.0:
+    undici-types@7.18.2:
         resolution:
             {
-                integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==,
+                integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==,
             }
 
     unique-filename@1.1.1:
@@ -4543,7 +4623,7 @@ snapshots:
     '@jest/console@30.2.0':
         dependencies:
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             jest-message-util: 30.2.0
             jest-util: 30.2.0
@@ -4557,14 +4637,14 @@ snapshots:
             '@jest/test-result': 30.2.0
             '@jest/transform': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             ansi-escapes: 4.3.2
             chalk: 4.1.2
             ci-info: 4.3.1
             exit-x: 0.2.2
             graceful-fs: 4.2.11
             jest-changed-files: 30.2.0
-            jest-config: 30.2.0(@types/node@25.0.9)
+            jest-config: 30.2.0(@types/node@25.3.3)
             jest-haste-map: 30.2.0
             jest-message-util: 30.2.0
             jest-regex-util: 30.0.1
@@ -4591,7 +4671,7 @@ snapshots:
         dependencies:
             '@jest/fake-timers': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             jest-mock: 30.2.0
 
     '@jest/expect-utils@30.2.0':
@@ -4609,7 +4689,7 @@ snapshots:
         dependencies:
             '@jest/types': 30.2.0
             '@sinonjs/fake-timers': 13.0.5
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             jest-message-util: 30.2.0
             jest-mock: 30.2.0
             jest-util: 30.2.0
@@ -4627,7 +4707,7 @@ snapshots:
 
     '@jest/pattern@30.0.1':
         dependencies:
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             jest-regex-util: 30.0.1
 
     '@jest/reporters@30.2.0':
@@ -4638,7 +4718,7 @@ snapshots:
             '@jest/transform': 30.2.0
             '@jest/types': 30.2.0
             '@jridgewell/trace-mapping': 0.3.31
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             collect-v8-coverage: 1.0.3
             exit-x: 0.2.2
@@ -4715,7 +4795,7 @@ snapshots:
             '@jest/schemas': 30.0.5
             '@types/istanbul-lib-coverage': 2.0.6
             '@types/istanbul-reports': 3.0.4
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             '@types/yargs': 17.0.35
             chalk: 4.1.2
 
@@ -4801,11 +4881,35 @@ snapshots:
         dependencies:
             '@babel/types': 7.29.0
 
+    '@types/body-parser@1.19.6':
+        dependencies:
+            '@types/connect': 3.4.38
+            '@types/node': 25.3.3
+
+    '@types/connect@3.4.38':
+        dependencies:
+            '@types/node': 25.3.3
+
     '@types/debug@4.1.12':
         dependencies:
             '@types/ms': 2.1.0
 
     '@types/estree@1.0.8': {}
+
+    '@types/express-serve-static-core@5.1.1':
+        dependencies:
+            '@types/node': 25.3.3
+            '@types/qs': 6.14.0
+            '@types/range-parser': 1.2.7
+            '@types/send': 1.2.1
+
+    '@types/express@5.0.6':
+        dependencies:
+            '@types/body-parser': 1.19.6
+            '@types/express-serve-static-core': 5.1.1
+            '@types/serve-static': 2.2.0
+
+    '@types/http-errors@2.0.5': {}
 
     '@types/istanbul-lib-coverage@2.0.6': {}
 
@@ -4819,11 +4923,28 @@ snapshots:
 
     '@types/json-schema@7.0.15': {}
 
+    '@types/morgan@1.9.10':
+        dependencies:
+            '@types/node': 25.3.3
+
     '@types/ms@2.1.0': {}
 
-    '@types/node@25.0.9':
+    '@types/node@25.3.3':
         dependencies:
-            undici-types: 7.16.0
+            undici-types: 7.18.2
+
+    '@types/qs@6.14.0': {}
+
+    '@types/range-parser@1.2.7': {}
+
+    '@types/send@1.2.1':
+        dependencies:
+            '@types/node': 25.3.3
+
+    '@types/serve-static@2.2.0':
+        dependencies:
+            '@types/http-errors': 2.0.5
+            '@types/node': 25.3.3
 
     '@types/stack-utils@2.0.3': {}
 
@@ -5814,7 +5935,7 @@ snapshots:
             '@jest/expect': 30.2.0
             '@jest/test-result': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             co: 4.6.0
             dedent: 1.7.1
@@ -5834,7 +5955,7 @@ snapshots:
             - babel-plugin-macros
             - supports-color
 
-    jest-cli@30.2.0(@types/node@25.0.9):
+    jest-cli@30.2.0(@types/node@25.3.3):
         dependencies:
             '@jest/core': 30.2.0
             '@jest/test-result': 30.2.0
@@ -5842,7 +5963,7 @@ snapshots:
             chalk: 4.1.2
             exit-x: 0.2.2
             import-local: 3.2.0
-            jest-config: 30.2.0(@types/node@25.0.9)
+            jest-config: 30.2.0(@types/node@25.3.3)
             jest-util: 30.2.0
             jest-validate: 30.2.0
             yargs: 17.7.2
@@ -5853,7 +5974,7 @@ snapshots:
             - supports-color
             - ts-node
 
-    jest-config@30.2.0(@types/node@25.0.9):
+    jest-config@30.2.0(@types/node@25.3.3):
         dependencies:
             '@babel/core': 7.29.0
             '@jest/get-type': 30.1.0
@@ -5880,7 +6001,7 @@ snapshots:
             slash: 3.0.0
             strip-json-comments: 3.1.1
         optionalDependencies:
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
         transitivePeerDependencies:
             - babel-plugin-macros
             - supports-color
@@ -5909,7 +6030,7 @@ snapshots:
             '@jest/environment': 30.2.0
             '@jest/fake-timers': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             jest-mock: 30.2.0
             jest-util: 30.2.0
             jest-validate: 30.2.0
@@ -5917,7 +6038,7 @@ snapshots:
     jest-haste-map@30.2.0:
         dependencies:
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             anymatch: 3.1.3
             fb-watchman: 2.0.2
             graceful-fs: 4.2.11
@@ -5956,7 +6077,7 @@ snapshots:
     jest-mock@30.2.0:
         dependencies:
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             jest-util: 30.2.0
 
     jest-pnp-resolver@1.2.3(jest-resolve@30.2.0):
@@ -5990,7 +6111,7 @@ snapshots:
             '@jest/test-result': 30.2.0
             '@jest/transform': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             emittery: 0.13.1
             exit-x: 0.2.2
@@ -6019,7 +6140,7 @@ snapshots:
             '@jest/test-result': 30.2.0
             '@jest/transform': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             cjs-module-lexer: 2.2.0
             collect-v8-coverage: 1.0.3
@@ -6066,7 +6187,7 @@ snapshots:
     jest-util@30.2.0:
         dependencies:
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             chalk: 4.1.2
             ci-info: 4.3.1
             graceful-fs: 4.2.11
@@ -6085,7 +6206,7 @@ snapshots:
         dependencies:
             '@jest/test-result': 30.2.0
             '@jest/types': 30.2.0
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             ansi-escapes: 4.3.2
             chalk: 4.1.2
             emittery: 0.13.1
@@ -6094,18 +6215,18 @@ snapshots:
 
     jest-worker@30.2.0:
         dependencies:
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
             '@ungap/structured-clone': 1.3.0
             jest-util: 30.2.0
             merge-stream: 2.0.0
             supports-color: 8.1.1
 
-    jest@30.2.0(@types/node@25.0.9):
+    jest@30.2.0(@types/node@25.3.3):
         dependencies:
             '@jest/core': 30.2.0
             '@jest/types': 30.2.0
             import-local: 3.2.0
-            jest-cli: 30.2.0(@types/node@25.0.9)
+            jest-cli: 30.2.0(@types/node@25.3.3)
         transitivePeerDependencies:
             - '@types/node'
             - babel-plugin-macros
@@ -6917,9 +7038,11 @@ snapshots:
             media-typer: 1.1.0
             mime-types: 3.0.2
 
+    typescript@5.9.3: {}
+
     undefsafe@2.0.5: {}
 
-    undici-types@7.16.0: {}
+    undici-types@7.18.2: {}
 
     unique-filename@1.1.1:
         dependencies:
@@ -6996,7 +7119,7 @@ snapshots:
 
     wkx@0.5.0:
         dependencies:
-            '@types/node': 25.0.9
+            '@types/node': 25.3.3
 
     word-wrap@1.2.5: {}
 

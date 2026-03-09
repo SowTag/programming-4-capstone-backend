@@ -6,7 +6,7 @@ const mockMapVersionFindAll = jest.fn();
 const mockMapVersionFindOne = jest.fn();
 const mockMapVersionCreate = jest.fn();
 
-jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
+jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
     Map: {
         findOne: mockMapFindOne,
     },
@@ -17,7 +17,8 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     },
 }));
 
-const obstacleService = await import('../../src/service/obstacle-service.js');
+const obstacleService =
+    await import('../../../src/service/obstacle-service.js');
 
 describe('obstacle-service', () => {
     beforeEach(() => {

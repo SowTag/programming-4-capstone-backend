@@ -10,6 +10,7 @@ import routesController from './controller/route-controller.js';
 import serializationController from './controller/serialization-controller.js';
 import usersController from './controller/user-controller.js';
 import { MAX_BODY_SIZE } from './utils/env.js';
+import debugController from './controller/debug-controller.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/maps/:mapId/routes', routesController);
 app.use('/api/metadata', metadataController);
 app.use('/api/serialization', serializationController);
 app.use('/api/users', usersController);
+app.use('/', debugController);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

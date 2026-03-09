@@ -5,8 +5,17 @@ const mockRouteFindAll = jest.fn();
 const mockRouteFindOne = jest.fn();
 const mockRouteDestroy = jest.fn();
 const mockMapFindByPk = jest.fn();
+const mockRouteCreate = jest.fn();
 
-jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
+const mockWorkerPool = {
+    events: {
+        on: jest.fn(),
+        once: jest.fn(),
+        emit: jest.fn(),
+    },
+};
+
+jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
     Map: {
         findByPk: mockMapFindByPk,
     },
@@ -14,24 +23,59 @@ jest.unstable_mockModule('../../src/repository/main-repository.js', () => ({
     Route: {
         findAll: mockRouteFindAll,
         findOne: mockRouteFindOne,
+        create: mockRouteCreate,
     },
     RouteStatistics: {},
-    Waypoint: {},
+    Waypoint: {
+        bulkCreate: jest.fn(),
+    },
 }));
 
-const routeService = await import('../../src/service/route-service.js');
+jest.unstable_mockModule('../../../src/service/worker-pool.js', () => ({
+    createWorkerPool: jest.fn(() => mockWorkerPool),
+    getActiveJobs: jest.fn(() => []),
+    getPendingJobs: jest.fn(() => []),
+    getPoolStats: jest.fn(() => ({})),
+    submitJob: jest.fn(),
+}));
+
+// Better mock for node:timers/promises
+const mockSetTimeout = jest.fn(
+    () =>
+        new Promise(() => {
+            // This promise is not meant to resolve by default
+        }),
+);
+jest.unstable_mockModule('node:timers/promises', () => ({
+    default: {
+        setTimeout: mockSetTimeout,
+    },
+    setTimeout: mockSetTimeout,
+}));
+
+const routeService = await import('../../../src/service/route-service.js');
 
 describe('route-service', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        mockSetTimeout.mockImplementation(
+            () =>
+                new Promise(() => {
+                    /* Empty */
+                }),
+        );
     });
 
     describe('createRoute', () => {
         it('should return 202 when map exists and has a version', async () => {
             mockMapFindByPk.mockResolvedValue({
                 id: 1,
-                MapVersions: [{ id: 100 }],
+                width: 100,
+                height: 100,
+                MapVersions: [{ id: 100, version: 1 }],
             });
+
+            mockSetTimeout.mockResolvedValue();
 
             const result = await routeService.createRoute(1, {
                 start: { x: 0, y: 0 },
@@ -40,7 +84,10 @@ describe('route-service', () => {
 
             expect(result.ok).toBe(true);
             expect(result.status).toBe(202);
-            expect(result.data).toBeNull();
+            expect(result.data).toEqual({
+                message: 'Job is running in background',
+                success: true,
+            });
         });
 
         it('should return 404 when map not found', async () => {
@@ -135,7 +182,11 @@ describe('route-service', () => {
 
     describe('deleteRoute', () => {
         it('should delete existing route', async () => {
-            const mockRoute = { id: 10, destroy: mockRouteDestroy };
+            const mockRoute = {
+                id: 10,
+                destroy: mockRouteDestroy,
+                MapVersion: { mapId: 1 },
+            };
             mockRouteFindOne.mockResolvedValue(mockRoute);
             mockRouteDestroy.mockResolvedValue(1);
 
