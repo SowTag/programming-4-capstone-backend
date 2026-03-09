@@ -6,7 +6,13 @@ import {
     RouteStatistics,
     Waypoint,
 } from '../repository/main-repository.js';
-import { createWorkerPool, submitJob } from './worker-pool.js';
+import {
+    createWorkerPool,
+    getActiveJobs,
+    getPendingJobs,
+    getPoolStats,
+    submitJob,
+} from './worker-pool.js';
 import { randomUUID } from 'node:crypto';
 import timers from 'node:timers/promises';
 import { serializePath } from '../utils/pathfinding-serialization-utils.js';
@@ -177,11 +183,10 @@ const createRoute = async (mapId, _createRouteRequest) => {
                         version: activeVersion.version,
                         start: _createRouteRequest.start,
                         end: _createRouteRequest.end,
-                        path: result?.path,
-                        pathBitfield: result?.path
-                            ? serializePath({ path: result.path }).toString(
-                                  'base64',
-                              )
+                        path: result?.path
+                            ? Buffer.from(
+                                  serializePath({ path: result.path }),
+                              ).toString('base64')
                             : null,
                         stats: result?.stats
                             ? {
@@ -314,6 +319,43 @@ const deleteRoute = async (mapId, routeId) => {
     }
 };
 
+const getJobs = () => {
+    const pending = [...getPendingJobs(workerPool)].sort(
+        (a, b) => a.scheduledTimestamp - b.scheduledTimestamp,
+    );
+    const active = [...getActiveJobs(workerPool)].sort(
+        (a, b) => a.scheduledTimestamp - b.scheduledTimestamp,
+    );
+
+    return Result.ok({
+        active: active.map(job => ({
+            algorithm: job.request.algorithm,
+            distanceMetric: job.request.distanceMetric,
+            end: job.request.end,
+            engine: job.request.engine,
+            id: job.id,
+            mapId: job.mapId,
+            scheduledTimestamp: job.scheduledTimestamp,
+            start: job.request.start,
+            state: 'ACTIVE',
+            versionId: job.versionId,
+        })),
+        pending: pending.map(job => ({
+            algorithm: job.request.algorithm,
+            distanceMetric: job.request.distanceMetric,
+            end: job.request.end,
+            engine: job.request.engine,
+            id: job.id,
+            mapId: job.mapId,
+            scheduledTimestamp: job.scheduledTimestamp,
+            start: job.request.start,
+            state: 'PENDING',
+            versionId: job.versionId,
+        })),
+        stats: getPoolStats(workerPool),
+    });
+};
+
 const shutdown = async () => {
     await workerPool.terminate();
 };
@@ -321,9 +363,17 @@ const shutdown = async () => {
 export default {
     createRoute,
     deleteRoute,
+    getJobs,
     getRouteById,
     listRoutes,
     shutdown,
 };
 
-export { createRoute, deleteRoute, getRouteById, listRoutes, shutdown };
+export {
+    createRoute,
+    deleteRoute,
+    getJobs,
+    getRouteById,
+    listRoutes,
+    shutdown,
+};

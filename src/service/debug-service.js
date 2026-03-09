@@ -1,10 +1,4 @@
-import {
-    createWorkerPool,
-    getActiveJobs,
-    getPendingJobs,
-    getPoolStats,
-    submitJob,
-} from './worker-pool.js';
+import { createWorkerPool, submitJob } from './worker-pool.js';
 import * as Result from '../utils/result.js';
 import url from 'node:url';
 import path from 'node:path';
@@ -61,24 +55,9 @@ async function scheduleJob({ ms }) {
     return Promise.race([jobDonePromise, timeoutPromise]);
 }
 
-function getJobs() {
-    const pending = [...getPendingJobs(pool)].sort(
-        (a, b) => a.scheduledTimestamp - b.scheduledTimestamp,
-    );
-    const active = [...getActiveJobs(pool)].sort(
-        (a, b) => a.scheduledTimestamp - b.scheduledTimestamp,
-    );
-
-    return Result.ok({
-        active,
-        pending,
-        stats: getPoolStats(pool),
-    });
-}
-
 async function shutdown() {
     await pool.terminate();
 }
 
-export default { getJobs, scheduleJob, shutdown };
-export { getJobs, scheduleJob, shutdown };
+export default { scheduleJob, shutdown };
+export { scheduleJob, shutdown };

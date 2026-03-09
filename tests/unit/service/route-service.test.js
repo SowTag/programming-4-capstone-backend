@@ -33,6 +33,9 @@ jest.unstable_mockModule('../../../src/repository/main-repository.js', () => ({
 
 jest.unstable_mockModule('../../../src/service/worker-pool.js', () => ({
     createWorkerPool: jest.fn(() => mockWorkerPool),
+    getActiveJobs: jest.fn(() => []),
+    getPendingJobs: jest.fn(() => []),
+    getPoolStats: jest.fn(() => ({})),
     submitJob: jest.fn(),
 }));
 
@@ -129,7 +132,7 @@ describe('route-service', () => {
             expect(result.ok).toBe(true);
             expect(result.data.id).toBe(10);
             expect(result.data.version).toBe(5);
-            expect(result.data.pathBitfield).toBe(
+            expect(result.data.path).toBe(
                 Buffer.from('pathdata').toString('base64'),
             );
             expect(result.data.MapVersion).toBeUndefined();

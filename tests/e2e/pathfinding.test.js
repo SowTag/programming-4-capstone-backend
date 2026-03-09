@@ -1,5 +1,6 @@
 import { apiFetch, startServer, stopServer } from './helpers.js';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { deserializePath } from '../../src/utils/pathfinding-serialization-utils.js';
 
 describe('e2e pathfinding flow', () => {
     /** @type {string} */
@@ -100,17 +101,23 @@ describe('e2e pathfinding flow', () => {
 
         expect(status).toBe(200);
         expect(data).toHaveProperty('id');
+
+        const path = deserializePath({
+            buffer: Buffer.from(data.path, 'base64'),
+            start: payload.start,
+        });
+
         // Path should go (0,0) -> ... -> (1,1) -> ... -> (2,0)
         // Length should be 5 (0,0; 0,1; 1,1; 1,0; 2,0 or similar)
         // If waypoint is ignored, length would be 3 (0,0; 1,0; 2,0)
-        expect(data.path.length).toBeGreaterThan(3);
-        expect(data.path).toEqual(
+        expect(path.length).toBeGreaterThan(3);
+        expect(path).toEqual(
             expect.arrayContaining([expect.objectContaining({ x: 1, y: 1 })]),
         );
 
-        const wpIndex = data.path.findIndex(p => p.x === 1 && p.y === 1);
+        const wpIndex = path.findIndex(p => p.x === 1 && p.y === 1);
         expect(wpIndex).toBeGreaterThan(0);
-        expect(wpIndex).toBeLessThan(data.path.length - 1);
+        expect(wpIndex).toBeLessThan(path.length - 1);
     });
 
     it('should fetch the calculated route', async () => {

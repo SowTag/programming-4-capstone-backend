@@ -36,7 +36,7 @@ const toRouteDto = (entity, verbose = false) => {
 
     if (verbose) {
         if (plain.path) {
-            dto.pathBitfield = Buffer.from(plain.path).toString('base64');
+            dto.path = Buffer.from(plain.path).toString('base64');
         }
 
         if (plain.Waypoints) {

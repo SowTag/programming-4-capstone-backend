@@ -21,14 +21,6 @@ router.post('/schedule-job', async (req, res, next) => {
         next(err);
     }
 });
-router.get('/jobs', async (req, res, next) => {
-    try {
-        const result = debugService.getJobs();
-        Result.mapToResponse(result, res);
-    } catch (err) {
-        next(err);
-    }
-});
 
 router.get(
     '/code',
