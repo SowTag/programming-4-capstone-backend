@@ -4,5 +4,6 @@ export default {
     coverageDirectory: 'coverage',
     testEnvironment: 'node',
     testMatch: ['**/tests/**/*.test.js'],
+    setupFiles: ['./tests/e2e/setup.js'],
     transform: {},
 };

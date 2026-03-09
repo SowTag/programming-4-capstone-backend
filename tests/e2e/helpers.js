@@ -1,8 +1,3 @@
-// In-memory DB so the main db isn't touched
-if (!process.env.DB_STORAGE) {
-    process.env.DB_STORAGE = ':memory:';
-}
-
 import app from '../../src/app.js';
 import sequelize from '../../src/repository/main-repository.js';
 import { shutdown as routeServiceShutdown } from '../../src/service/route-service.js';
@@ -21,7 +16,7 @@ export async function startServer() {
         return;
     }
 
-    await sequelize.sync({ force: true });
+    await sequelize.sync({ force: false });
 
     await new Promise(resolve => {
         // Express will pick a random port if I set it to zero (i think?)
